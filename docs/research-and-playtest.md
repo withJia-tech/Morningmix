@@ -4,7 +4,7 @@
 
 1. Open Coffee, choose **Phone & grip** and select a phone weight if known. Enable motion and hold still. For a shorter comfortable reach, enable the practice option first.
 2. Tilt gently. At 15°, hold for a little over a second to see the first millilitre. Tilt farther to build the base.
-3. Keep the tilt steady and rock the wrist in short, smooth arcs. Watch the stream land left and right. The swish grows louder and quicker with roll speed. It pans toward the turn. A steady sideways lean holds aim and the swish fades.
+3. Keep the tilt steady and rock the wrist in short, smooth arcs. Watch the stream land left and right. Listen for the milk swirl after the first millilitre. It follows the pour and pans toward each turn. A steady sideways lean holds aim and brings the sound back to the steady pour.
 4. Narrow the arcs and move through the centre. Return to the calibrated grip to stop. Wait for the colour to settle before serving.
 
 The score in this build measures colour. [Trace the shape](../ROADMAP.md) is a proposed bonus. It has no effect on current scores.
@@ -20,7 +20,7 @@ The score in this build measures colour. [Trace the shape](../ROADMAP.md) is a p
 | [Apple iPhone 17](https://support.apple.com/en-us/125089) lists 177 g. [BaristaSpace 1.0 Plus](https://www.baristaspace.com/products/stainless-steel-milk-pitcher-jug) lists 250 g for 350 ml. [WPM #77](https://www.wpmcoffee.com/products/77-luke-x-wpm-milk-pitcher) lists 187 g. | Use a named reference pitcher. There is no universal empty pitcher weight. A measured phone mass can include a case. |
 | [University of Guelph](https://books.lib.uoguelph.ca/cheesemakingtechnologyebook/chapter/3-3-standardization-of-milk-for-cheese-making/) gives an approximate whole milk density relation. [Ankara University](https://acikders.ankara.edu.tr/mod/resource/view.php?id=168740) gives 2 cP for full cream milk at 20 °C. [Desalination of soy sauce by nanofiltration](https://www.sciencedirect.com/science/article/pii/S1383586609000586) describes a sample with viscosity 2.7 mPa·s. | Starting values for the game only. Product, temperature and aeration change real-world values. |
 
-The two video studies were visual. Their footage and audio are not shipped. The swish is a new, crossfaded 3.25-second mono Sound recording. Its gain, playback speed and stereo panning are driven by roll. These settings were tuned for feedback. They do not estimate real barista acoustics. Machine comparisons use published descriptions without a physical machine test.
+The two video studies were visual. Their footage and audio are not shipped. The game uses two original, crossfaded mono effects made with Sound. Coffee uses a 4.6-second milk swirl and Eggs uses a 3.25-second swish. Wrist speed and pour rate share one milk loop. Turn direction controls stereo panning. These settings were tuned for feedback. They do not estimate real barista acoustics. Machine comparisons use published descriptions without a physical machine test.
 
 ## Rendering choices
 

@@ -129,3 +129,12 @@ At the owner's request, all earlier commits were replaced by one commit, `d78cac
 | Automated | check passed (49 JS files); 82 tests: 81 pass, 0 fail, 1 TODO, locally and in CI |
 | Not verified | Real-phone yolk swirl and motion; coffee/milk swirl visuals unchanged and still open |
 | Production approval | Not requested / not promoted |
+
+## test.10 GitHub Pages phone preview
+
+[Coffee](https://withjia-tech.github.io/Morningmix/?v=test10#coffee) · [Deployment runs](https://github.com/withJia-tech/Morningmix/actions/workflows/preview.yml)
+
+- Build `1.6.0-test.10` includes the motion calibration update, a continuous milk swirl and amber **Retry motion**.
+- Local checks passed for 107 tests, the standalone skill, the static build and both browser sizes in [TESTING.md](TESTING.md). The 180 replay results matched the published data.
+- The [web ZIP](downloads/morning-mixer-web.zip) matches the local build. Its SHA-256 is `634f214d9a6e849b1ecbfca9f5d7ed262771fd08e570e631c0fada88214252ed`.
+- Physical iPhone motion, sound and graphics remain to be tested. This preview is separate from the production project.

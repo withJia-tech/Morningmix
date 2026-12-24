@@ -146,3 +146,11 @@ Run `npm run check`, `npm test`, `npm run experiment`, `npm run build` and `npm 
 For phone acceptance use [the playtest guide](docs/research-and-playtest.md) and [the roadmap checklist](ROADMAP.md). Verify that a brief 15° tilt registers a millilitre, 10° stops immediately and roll alone adds nothing. Compare the chosen weight with an actual scale, then check perceived response. Verify lock and unlock preserve the cup without automatic resume. Simulate crashes and possible drops in `tests/spill.test.js` only. Never drop hardware to test.
 
 On a WebGPU phone check the scene canvas for `data-fluid` and `data-particles`. Record the selected tier, typical and worst frame times, thermal behaviour and any fallback. The software renderer confirms shader execution only.
+
+## test.10 milk sound and motion recovery
+
+In Chromium with synthetic orientation, both 320 × 568 (Canvas fallback) and 390 × 844 (WebGL) showed an amber **Retry motion** after denial and sensor loss. A retry returned the action to green. Both recipes kept the button on screen. Text contrast was 8.2:1.
+
+A gentle pour followed by a steep pour used one 4.6-second looping buffer across multiple accepted millilitres. Returning to neutral ended it. Offline Web Audio checks confirmed increasing level, reversed stereo balance and silence after control expiry. Soy retained its 0.38-second drop effect.
+
+On a physical iPhone, compare a steady 15° tilt with a steeper tilt, listen across a loop boundary, then return to rest. Check the speaker level, the fade, the sound toggle and recovery after locking the screen. These hardware checks are pending.

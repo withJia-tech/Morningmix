@@ -75,3 +75,63 @@ test('side-only motion makes a visible wave without introducing dye',()=>{
   assert.notDeepEqual(draw(),before);
   assert.ok(f.dye.every(n=>n===0));
 });
+
+test('milk follows the accepted stream continuously from a trickle to a steep pour',()=>{
+  const {audio,ctx,sources}=fixture();
+  const tilt=(ms,flow,accepted=false)=>{
+    ctx.currentTime=ms/1000;
+    audio.setSwirl({...control(ms,0,0),flow},ms,'coffee',accepted);
+  };
+  tilt(0,.14);
+  assert.equal(sources.length,0,'no milk earned yet');
+  tilt(100,.14,true);
+  const {source,level}=audio.swirl.voice;
+  assert.equal(source.buffer,audio.swirl.milkBuffer);
+  assert.notEqual(source.buffer,audio.swirl.buffer);
+  assert.equal(source.loop,true);
+  const quiet=level.gain.targets[0].value;
+  assert.ok(quiet>0);
+  tilt(300,.14);
+  assert.equal(level.gain.targets.at(-2).value,quiet,'keep flowing between portions at 5 Hz');
+  tilt(500,1,true);
+  tilt(500,1,true);
+  assert.equal(sources.length,1,'no repeated attacks for individual ml');
+  assert.ok(level.gain.targets.at(-2).value>quiet);
+  assert.ok(source.playbackRate.targets.at(-1).value>source.playbackRate.targets[0].value);
+  assert.equal(source.end,.75);
+  tilt(550,0);
+  assert.equal(level.gain.targets.at(-1).value,0,'neutral fades the stream');
+  tilt(570,1);
+  assert.equal(level.gain.targets.at(-1).value,0,'new tilt must earn its first ml');
+  tilt(800,1);
+  assert.ok(source.released);
+  assert.equal(audio.swirl.voice,null);
+});
+
+test('milk can swirl without pouring and never stacks with a pour or the egg swish',()=>{
+  const {audio,sources}=fixture();
+  audio.setSwirl({...control(0),flow:0},0,'coffee');
+  const {source,pan}=audio.swirl.voice;
+  assert.equal(source.buffer,audio.swirl.milkBuffer);
+  audio.setSwirl({...control(10,-1),flow:.6},10,'coffee',true);
+  assert.equal(sources.length,1);
+  assert.ok(pan.pan.targets[0].value>0&&pan.pan.targets[1].value<0);
+  audio.setSwirl(control(20),20,'eggs');
+  assert.ok(source.released);
+  assert.equal(audio.swirl.voice.source.buffer,audio.swirl.buffer);
+});
+
+test('expired, paused, backgrounded and muted pours cannot restart from flow alone',()=>{
+  for (const stop of [a=>a.setSwirl(null),a=>a.setEnabled(false),a=>a.setVisible(false),
+    a=>a.setSwirl({...control(0,0),flow:.9},251,'coffee',true)]) {
+    const {audio,sources}=fixture();
+    audio.setSwirl({...control(0,0),flow:.9},0,'coffee',true);
+    stop(audio);
+    assert.ok(sources[0].released);
+    audio.setVisible(true);
+    audio.setEnabled(true);
+    audio.setSwirl({...control(300,0),flow:.9},300,'coffee');
+    assert.equal(sources.length,1);
+    assert.equal(audio.swirl.voice,null);
+  }
+});

@@ -1,16 +1,19 @@
 import { MOTION_RULES, signedSwirl } from '../domain/motionRules.js';
 import { swish } from '../../assets/swish.js';
+import { milkSwirl } from '../../assets/milkSwirl.js';
 
-// A single looping liquid recording follows the same signed control as the
-// surface and yolks. It never depends on or emits a portion event.
+// Wrist motion and an accepted milk stream share one continuous voice.
 export class SwirlAudio {
   constructor(ctx, master) {
     this.ctx = ctx;
     this.master = master;
-    if (ctx.decodeAudioData) {
-      const encoded = Uint8Array.from(atob(swish),c => c.charCodeAt(0));
-      ctx.decodeAudioData(encoded.buffer,buffer => { this.buffer = buffer; },() => {});
-    }
+    if (!ctx.decodeAudioData) return;
+    const decode = (sample, ready) => {
+      const encoded = Uint8Array.from(atob(sample),c => c.charCodeAt(0));
+      ctx.decodeAudioData(encoded.buffer,ready,() => {});
+    };
+    decode(swish,buffer => { this.buffer = buffer; });
+    decode(milkSwirl,buffer => { this.milkBuffer = buffer; });
   }
   stop() {
     if (!this.voice) return;
@@ -18,10 +21,10 @@ export class SwirlAudio {
     source.stop();
     release();
   }
-  start() {
+  start(buffer) {
     const c = this.ctx, source = c.createBufferSource(), level = c.createGain();
     const pan = c.createStereoPanner?.();
-    source.buffer = this.buffer;
+    source.buffer = buffer;
     source.loop = true;
     level.gain.value = 0;
     source.connect(level);
@@ -36,21 +39,27 @@ export class SwirlAudio {
     source.onended = release;
     source.start();
   }
-  update(control, now) {
+  update(control, now, mode, accepted = false) {
     if (!control || !Number.isFinite(control.timestamp)) return this.stop();
-    if (!this.buffer) return;
-    const turn = signedSwirl(control,now), speed = Math.abs(turn);
+    const milk = mode === 'coffee';
+    const buffer = milk ? this.milkBuffer : this.buffer;
     const remaining = (MOTION_RULES.staleMs - (now - control.timestamp)) / 1000;
-    if (!(remaining > 0 && remaining <= MOTION_RULES.staleMs / 1000)) return this.stop();
+    if (!buffer || !(remaining > 0 && remaining <= MOTION_RULES.staleMs / 1000)) return this.stop();
     const t = this.ctx.currentTime;
-    if (this.voice && t >= this.voice.until) this.stop();
-    if (!this.voice && speed === 0) return;
-    if (!this.voice) this.start();
+    if (this.voice && (t >= this.voice.until || this.voice.source.buffer !== buffer)) this.stop();
+    // The first earned ml starts the stream. Fresh positive controls sustain it
+    // between portions. After neutral, the next tilt must earn its own first ml.
+    const pouring = milk && control.flow > 0 && control.flow <= 1 && (accepted || !!this.voice?.pouring);
+    const turn = signedSwirl(control,now);
+    const strength = Math.max(Math.abs(turn),pouring ? .3 + .7 * control.flow : 0);
+    if (!this.voice && !strength) return;
+    if (!this.voice) this.start(buffer);
+    this.voice.pouring = pouring;
     const { source, level, pan } = this.voice;
     level.gain.cancelScheduledValues(t);
-    level.gain.setTargetAtTime(.42 * speed,t,.022);
-    if (!speed) return; // let the current voice settle and expire
-    source.playbackRate.setTargetAtTime(.78 + .57 * speed,t,.035);
+    level.gain.setTargetAtTime((milk ? .32 : .42) * strength,t,.022);
+    if (!strength) return; // let the current voice settle and expire
+    source.playbackRate.setTargetAtTime(milk ? .86 + .26 * strength : .78 + .57 * strength,t,.035);
     pan?.pan.setTargetAtTime(.45 * turn,t,.03);
     // The audio clock also expires control if the main thread stalls.
     this.voice.until = t + remaining;

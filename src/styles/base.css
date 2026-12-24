@@ -6,6 +6,7 @@ button:disabled{opacity:.48;cursor:default;box-shadow:none}
 button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #db931f;outline-offset:3px}
 .primary{background:var(--green);color:#fffdf0;box-shadow:0 4px 0 #104633;width:100%;font-size:18px}
+.primary[data-action="retry"]{background:#ffad42;color:#382009;border-color:#753407;box-shadow:0 4px 0 #a54808}
 .quiet{background:transparent;border:0;box-shadow:none;font-size:13px;padding:8px 4px}
 .serve{width:100%;background:#f5e4b4}
 h1{font-size:42px;letter-spacing:-1.8px;line-height:1.05;margin:12px 0}

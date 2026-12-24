@@ -4,6 +4,7 @@ Index of the motion engineering work, newest first. Each entry says what changed
 
 | Build | Topic | Detail |
 | --- | --- | --- |
+| test.10 | Continuous milk sound and amber motion retry | `TESTING.md` |
 | test.9 | Calibrated input, spills and rendering | `docs/research-and-playtest.md` |
 | test.8 | Irreversible yolk swirl | `docs/yolk-swirl-note.md` |
 | test.7 | Motion diagnostics and deterministic replay (merged design) | this file, below |

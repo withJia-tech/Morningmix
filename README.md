@@ -1,9 +1,9 @@
 # morningmixer
 
-**1.6.0-test.9 — modular, motion-only testing build.**
+**1.6.0-test.10 — modular, motion-only testing build.**
 [**Downloads** · Motion skill, web build, video and results](downloads/)
 
-Branch candidate. The [published game](https://withjia-tech.github.io/Morningmix/) may run an earlier version.
+[Play Coffee on GitHub Pages](https://withjia-tech.github.io/Morningmix/?v=test10#coffee) · [Open Eggs](https://withjia-tech.github.io/Morningmix/?v=test10#eggs)
 
 [Playtest guide and measured results](docs/research-and-playtest.md) · [Motion rules](docs/motion-mapping.md) · [Product roadmap](ROADMAP.md) · [Reusable motion skill](.agents/skills/morning-motion/SKILL.md)
 
@@ -29,7 +29,7 @@ Every push to `main` runs check, test and build in GitHub Actions, then deploys 
 
 ## Play and reuse
 
-Choose **Phone & grip** to select iPhone 17 or enter a measured weight with case. Leave Unknown for the original smoothing time. Optional reach practice adapts the tilt and roll range. Returning to rest immediately stops pouring. An impact pauses motion when the device reports it. A confirmed violent swerve spills the mixture and ends only that order.
+Choose **Phone & grip** to select iPhone 17 or enter a measured weight with case. Leave Unknown for the original smoothing time. Optional reach practice adapts the tilt and roll range. Returning to rest immediately stops pouring. An impact pauses motion when the device reports it. A confirmed violent swerve spills the mixture and ends only that order. After a sensor interruption, **Retry motion** turns amber. Tap it and hold still to recalibrate.
 
 After packaging, use `npm install ./build/morning-motion` in another project or copy the folder to a local skills directory. Import `createMotionInput` from `morning-motion`. The [skill instructions](.agents/skills/morning-motion/SKILL.md) give an independent tray control example. No network service is required.
 
@@ -51,10 +51,9 @@ flowchart LR
   D -. shared thresholds .-> T
   G[platform/<br/>hidden page, rotation] -- stop --> S
   E -- snapshot --> U[ui/<br/>app, hud, scene, liquid]
-  E -- accepted pour + flow --> A[audio/sound.js]
+  E -- control and accepted pours --> A[audio/sound.js]
   A --> A1[soy: gurgle.js]
-  A --> A2[big milk pour: milkPour.js]
-  A --> A3[gentle milk: hiss + blip]
+  A --> A2[swirl.js · milk stream and wrist movement]
 ```
 
 `src/motion/motionSession.js` wires the motion stages together (it used to live inside `src/main.js`), so the app and the replay tests run the same code. `src/main.js` only connects the session to the page and decides nothing about quantities. See `ARCHITECTURE.md` for the validation rules, failure states and lifecycle.
@@ -95,14 +94,14 @@ src/
   audio/
     sound.js                Web Audio: chiptune, pour, serve sounds; mute and background stop
     gurgle.js               Synthesised soy-drop bubbles
-    milkPour.js             Synthesised big milk pour (stream + deep glugs), flow ≥ 0.6
+    swirl.js                One loop per recipe, driven by wrist motion and accepted milk flow
   platform/
     secureContext.js        HTTPS / secure-context check
     visibility.js           Page hide / background → stop motion
     orientationGuard.js     Screen rotation → stop motion, keep cup and tries
     storage.js              Memory only; never reads legacy browser storage
   styles/                   base.css, layout.css, chibi.css
-assets/                     Artwork, chibi barista, vendored Three.js (MIT)
+assets/                     Artwork, chibi barista, liquid samples, vendored Three.js (MIT)
 scripts/                    check.js, serve.js (dev only), build.js
 tests/                      node:test suites per layer, pipeline seams, motion replay harness
 docs/                       motion-mapping.md, ui-style-guide.md, release-checklist.md
@@ -132,13 +131,12 @@ The panel is off without the flag. It reads a frozen copy of the current values:
 
 ## Sound
 
-Sound starts after your first tap and stops on mute, background, menu and completion. A liquid swish follows wrist speed and direction. Only accepted pours trigger dose effects, limited to one onset per 450 ms.
+Sound starts after your first tap and stops on mute, background, menu and completion. Roll the phone to hear the liquid move toward that side. Rolling alone adds nothing.
 
 | Pour | Sound |
 | --- | --- |
-| Soy (eggs) | Short bubbly gurgle (`gurgle.js`) |
-| Milk, gentle tilt (flow < 0.6) | Light 0.24 s hiss with a soft blip |
-| Milk, big pour (flow ≥ 0.6, about 31° past your grip) | 0.46 s low liquid stream with three deep glugs, no blip (`milkPour.js`) |
+| Milk (coffee) | The first accepted millilitre starts a soft, continuous swirl. A steeper pour makes it a little louder and faster. Return to your grip to let it fade. |
+| Soy (eggs) | Accepted drops make a short bubbly gurgle at most once per 450 ms. |
 
 ## Validation status
 
