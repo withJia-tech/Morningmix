@@ -4,6 +4,8 @@ Index of the motion engineering work, newest first. Each entry says what changed
 
 | Build | Topic | Detail |
 | --- | --- | --- |
+| test.10 | Continuous milk sound and amber motion retry | `TESTING.md` |
+| test.9 | Calibrated input, spills and rendering | `docs/research-and-playtest.md` |
 | test.8 | Irreversible yolk swirl | `docs/yolk-swirl-note.md` |
 | test.7 | Motion diagnostics and deterministic replay (merged design) | this file, below |
 | — | Alternative diagnostics candidate (`?motionDebug=1`, not merged) | `docs/motion-diagnostics-engineering-note.md` |
@@ -40,7 +42,7 @@ The tests were tightened to check the first reading at the deadband edge, and th
 
 ### Findings
 
-- **Near-upright tilt (open, TODO test).** Euler `gamma` becomes unstable near upright. A 1° twist reads as more than 50° of roll, so a forward big pour stops as `reposition` at about 90°. Fixing it needs a gravity-vector mapping, which is a gameplay change.
+- **Near-upright tilt (historical test.7 failure, fixed in test.9).** Euler `gamma` becomes unstable near upright. A 1° twist reads as more than 50° of roll, so a forward big pour stops as `reposition` at about 90°. Fixing it needs a gravity-vector mapping, which is a gameplay change.
 - **No-sensor browsers.** Desktop Chromium sends one trusted `deviceorientation` event with null values, which the app reports as `invalid_readings` instead of `unsupported`. The panel exposed this in its first second of use. The behaviour predates test.7.
 
 ### What it taught

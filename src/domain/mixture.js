@@ -19,3 +19,9 @@ export function addIngredient(mode, current, quantity) {
   if (!r || !Number.isFinite(current) || current < 0 || current > r.max || !Number.isFinite(quantity) || quantity <= 0) throw new Error('Only positive pours are allowed');
   return Math.min(r.max, current + quantity);
 }
+
+// Base colour shown between accepted portions, before surface dye and lighting.
+export function displayedColour(from, to, changedAt, now) {
+  const fraction = changedAt === null ? 1 : Math.max(0,Math.min(1,(now - changedAt) / 225));
+  return from.map((v,i) => v + (to[i]-v)*fraction);
+}

@@ -1,16 +1,14 @@
-import { MOTION_RULES } from '../domain/motionRules.js';
+import { signedSwirl } from '../domain/motionRules.js';
 // Decorative mixing only. Progress never changes quantities, scoring or attempts.
 // About two seconds at full accepted swirl blends the yolks completely.
 export class YolkSwirl {
   constructor(progress=0) { this.progress=Math.max(0,Math.min(1,progress)); this.phase=0; }
   step(control,now,dt) {
-    const fresh=Number.isFinite(control?.timestamp)&&now>=control.timestamp&&now-control.timestamp<=MOTION_RULES.staleMs;
-    const strength=fresh&&[-1,1].includes(control.direction)&&Number.isFinite(control.vortexRadius)
-      ? Math.max(0,Math.min(1,control.vortexRadius/24)):0;
+    const turn = signedSwirl(control,now), strength = Math.abs(turn);
     const elapsed=Number.isFinite(dt)?Math.max(0,Math.min(.05,dt)):0;
     // Magnitude accumulates: reversing the wrist cannot unmix the bowl.
     this.progress=Math.min(1,this.progress+strength*elapsed/2);
-    this.phase=(this.phase+strength*elapsed*2.4)%(Math.PI*2);
+    this.phase=(this.phase+turn*elapsed*2.4)%(Math.PI*2);
     return {progress:this.progress,phase:this.phase,strength};
   }
 }

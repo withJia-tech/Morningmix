@@ -1,47 +1,62 @@
-# Motion mapping and intent contract
+# Motion and dosing contract
 
-One pipeline interprets orientation patterns. There is no shake/tilt mode switch. DeviceOrientationEvent supplies angular orientation; it does not establish translational acceleration. Absolute relative pitch controls pour rate in either direction. Side-to-side angular speed controls swirl intensity, and its sign controls direction. Swirl never independently adds ingredient.
+## Calibrating the phone
 
-## Mapping
+Use portrait orientation on HTTPS. Tap Enable motion, grant orientation access and hold still for at least five readings over 400 ms. Calibration averages a stable window within 4° of the starting reading, including across the ±180° wrap. A movement restarts the window. The profile contains the approximate reporting rate and RMS angular noise. A pause clears the profile. Nothing persists after reload.
 
-| Stage | Rule | Failure / boundary |
-| --- | --- | --- |
-| Permission | Explicit button gesture; invoke requestPermission synchronously when present | Denial, exception or 15-second timeout stops input |
-| Source | Finite beta within ±180°, gamma within ±90°; monotonic receipt time | Invalid samples stop; alpha is unused |
-| Data availability | First valid sample within 8 seconds; thereafter gaps no greater than 250 ms | No-readings / stream-lost status, clear control and retry |
-| Neutral grip | At least five samples spanning 400 ms within 4° of the first stable sample | Movement restarts the window; 15-second calibration deadline |
-| Relative angles | Wrapped angle delta from the neutral grip | Beyond 55° pitch/roll stops as reposition |
-| Filter | 100 ms exponential smoothing; 2° visual deadband | Raw absolute relative pitch ≤10° zeros flow immediately |
-| Pour factor | clamp((abs(filtered pitch) − 10) / (45 − 10), 0, 1) | Dimensionless, not measured fluid velocity |
-| Portion credit | flow × 2 portions/sec × elapsed seconds; actual elapsed time for each valid interval ≤250 ms | Neutral, pause or gap discards partial credit |
-| Accepted portion | 5 ml milk or 1 drop soy sauce | Recipe bounds enforced by engine |
-| Swirl | Filtered roll angular speed, capped ±240°/sec; visual radius min(24, abs(speed) × .12) | Stationary roll settles; no ingredient effect |
-| Screen | Guide portrait lock; stop on observed orientation/large width changes | No page counter-rotation or automatic restart |
+Optional **Fit my reach** adds a practice tilt of at least 20°, then a side roll of at least 10°. Return within 5° of rest after each movement. Neither movement can dispense liquid. Each stage has 15 seconds. Practice maps the demonstrated pitch range above 10° to the usual range ending at 45° and the observed roll to a 25° reference. It never shrinks the stop zone. The default skips practice.
 
-A held forward or backward tilt outside the deadband continues pouring. “Return and become stationary” is implemented as returning to the calibrated neutral grip. Motion intensity affects swirl, while tilt angle controls pour volume over time. These choices require phone testing.
+The sensor adapter accepts finite beta within ±180° and gamma within ±90°. It calculates time on receipt. The input stage reconstructs gravity as `(cos β sin γ, sin β, cos β cos γ)`. Lateral tilt comes from the first component. Pitch uses the projection on the other two axes near vertical and blends back to beta between 10° and 20° from vertical. Relative angles use the averaged grip. No compass or positional tracking is needed. A small twist through upright no longer looks like an extreme roll.
 
-## Intent proposal
+## Weight and response
 
-```json
-{
-  "type": "POUR",
-  "ingredient": "milk",
-  "amount": 5,
-  "flow": 0.62,
-  "source": "tilt"
-}
+The browser cannot weigh a phone. **Phone & grip** accepts the 177 g iPhone 17 preset, a measured phone-plus-case mass in grams, or Unknown. The choice is shared by both recipes in this launch. No user agent lookup or device fingerprint is used.
+
+```text
+remainingMl = loadMl − acceptedUnits × mlPerUnit
+toolG = tareG + remainingMl × densityGPerMl
+responseMs = clamp(100 × sqrt(toolG / phoneG), 70, 220)
+alpha = 1 − exp(−elapsedMs / responseMs)
+filteredPitch += alpha × (targetPitch − filteredPitch)
 ```
 
-`flow` is a 0–1 control factor. `amount` is the requested portion in the recipe's units. The example is the payload shape; the live pipeline also adds `epoch`, `seq` and `at` from its current input session. A naked example object is not executable input.
+An unknown phone uses 100 ms. This is a bounded feel adjustment. It does not reproduce the torque of a real pitcher or insert a delayed input queue. The 350 ml pitcher weighs 250 g empty in this model. Its initial 150 ml of milk weighs 154.5 g. A 177 g phone therefore starts with a 151 ms time constant. The response gets quicker as the pitcher empties. Roll has a separate 100–150 ms filter and a noise gate calibrated to the measured hand and sensor jitter.
 
-The engine checks active round/lifecycle, epoch, increasing sequence, finite timestamp no older than 250 ms and not in the future, known source, matching ingredient, fixed positive portion, nonzero current flow and an overall two-portions-per-second rate budget. A matching current MOTION_CONTROL must precede a POUR at the same sample timestamp. A wrong or stale proposal changes no amount or attempts. The mapper accumulates flow-weighted credit; the engine separately enforces the overall maximum acceptance rate. These are local integrity controls, not server-side anti-cheat protection.
+## Angle, time and amount
 
-MOTION_STATUS proposals carry sensor/calibration outcomes through the bus with the current epoch, timestamp and source; the engine enforces the lifecycle transition and rejects attempts to skip calibration or revive a stopped epoch.
+An absolute raw tilt of at least 11° starts the pour. Once started, it continues down to 10°. Returning to 10° or less cancels flow and fractional credit on that reading, even when the tool is heavy. Increasing tilt in either direction increases rate. With standard reach the settled milk rates are as follows.
 
-MOTION_CONTROL is ephemeral view input. The engine checks angle, flow and visual bounds, then publishes an immutable snapshot. No sensor event, angle trace or control stream is persisted. Session history retains only served amounts, scores and results.
+| Tilt from rest | Milk per second |
+| --- | ---: |
+| 0–10° | 0 ml |
+| 15° | 1.43 ml |
+| 27.5° | 5 ml |
+| 45–55° | 10 ml |
 
-## Lifecycle
+For a neutral, stale or inactive input, the rate is zero. Otherwise the dimensionless flow is `clamp((abs(filteredPitch) − 10) / 35, 0, 1)`. A tunable viscosity factor of `min(1, sqrt(2 / viscosity))` scales the dispenser rate. Its reference is whole milk at about 20 °C. This approximation is for gameplay. A real flow rate also depends on the spout, liquid head, temperature and foam.
 
-Stop on submit, menu navigation, pagehide, hidden visibility, screen rotation, malformed/stale data or completion. Remove listeners/timers, invalidate the permission generation and engine epoch, zero visual control and partial credit. Re-enable requires fresh calibration. Window blur alone is ignored because a native permission prompt can take focus.
+| Order | Container and initial contents | Tool and starting load | Viscosity | Dose and limit |
+| --- | --- | --- | ---: | --- |
+| Coffee | 6 US fl oz (177.44 ml), 30 ml espresso | 350 ml pitcher, 150 ml milk | 2 mPa·s | 1 ml at up to 10 ml/s, 147 ml added |
+| Eggs | 120 ml tray, two eggs modelled as 100 ml | 150 ml dispenser, 75 ml soy | 2.7 mPa·s | 1 drop (0.05 ml) at about 1.72 drops/s, 30 drops added |
 
-Permission, viewport behavior and input mapping remain separate concerns with separate test evidence.
+The egg tray, drop size, dispenser tare (110 g), soy density (1.16 g/ml), starting amounts and response constants are editable design assumptions. Capacity, load and the seasoning limit each constrain the maximum. Existing targets that fit are retained. Oversized daily targets wrap into the reachable range. Edit `src/domain/recipes.js` and check the computed values with `npm run skill`.
+
+The mapper and engine each integrate the mean of consecutive flow samples times the elapsed seconds and effective rate. A 250 ms interval can earn multiple single-millilitre proposals. Fractional credit carries across valid intervals. A proposal consumes exactly one earned dose for the current timestamp. Unused whole doses expire on the next control. The engine checks epoch, increasing sequence and control time, source, freshness, ingredient, dose, pitch, flow and available room. Only it changes amounts or attempts. Every accepted change updates the mixture and level. The first accepted millilitre starts the milk sound, which follows the flow continuously until it stops. Soy sounds are spaced at least 450 ms apart. Raw stop takes priority over integrating the last interval.
+
+## Swirl, spills and interruptions
+
+Roll aims left or right. Pitch sets near or far aim. Filtered roll speed determines signed vortex strength, capped at 200°/s for full strength. It drives the surface, yolks and liquid recording. Reversing the wrist reverses circulation while accumulated blending remains. Swirl alone cannot add liquid.
+
+| Event | Result |
+| --- | --- |
+| No first reading for 8 s, a missing or non-increasing interval, gap over 250 ms, invalid input or permission failure | Stop and explain recovery |
+| Rotation, ordinary grip change beyond 55°, context loss, page hidden or pagehide (including screen lock when signalled) | Pause, keep amounts and attempts, recalibrate explicitly |
+| One unconfirmed jump of 70° in 120 ms | Pause as a precaution |
+| Optional acceleration including gravity of at least 35 m/s², or below 2 m/s² for at least 75 ms following a plausible gravity reading | Pause as a precaution |
+| Net gravity direction change of at least 70° within 120 ms, with a corroborating middle direction at least 8° from each end along the same arc | Spill and end this order immediately, with no fabricated serving or score |
+| Submission, completion or navigation | Invalidate the epoch and stop sensing |
+
+The crash rule is active only after calibration. A crash persists for that order and date across navigation in the current launch. The other recipe remains playable. The acceleration signal is optional and never grants a dose. Some devices expose only orientation, so a fall without rotation may be invisible. The browser cannot identify every physical drop or distinguish a lock from an ordinary page hide. Do not test by dropping a device.
+
+The guards discard temporary samples and release listeners and timers on stop. The 120 ms safety window and calibration data are never logged or uploaded. The read-only panel at `?diagnostics=1#coffee` shows current sensor state, grip noise, cadence, reach, weight, response time, tilt, flow, last action and amount.

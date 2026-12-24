@@ -25,3 +25,16 @@ header{flex:none;display:flex;align-items:center;justify-content:space-between;g
 .diagnostics-panel strong{display:block;font-size:10px;letter-spacing:.6px;text-transform:uppercase;margin-bottom:4px}
 .diagnostics-panel dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:0}
 .diagnostics-panel dt{font-weight:700}.diagnostics-panel dd{margin:0;overflow-wrap:anywhere}
+
+/* Optional device setup sits next to the motion action in both recipes. */
+#phoneSetup{margin:-6px 0 9px;background:#fffaf0;border:1px solid var(--line);border-radius:14px;padding:0 13px;color:var(--ink);font-size:13px}
+#phoneSetup summary{font-weight:800}
+#phoneSetup summary span{float:right;color:var(--green);font-size:12px}
+#phoneSetup fieldset{border:0;padding:0;margin:0;min-width:0}
+#phoneSetup label{font-weight:700}
+#phoneSetup select,#phoneSetup input[type=number]{display:block;width:100%;padding:9px 8px;border:1px solid #9bb5a4;background:white;border-radius:9px;color:var(--ink);font-size:16px;margin:5px 0 10px;min-height:44px}
+#phoneSetup .reach{display:flex;align-items:center;gap:8px;min-height:38px}
+#fitReach{accent-color:var(--green);width:20px;height:20px;margin:0}
+#phoneSetup .tool-info{background:#e9f2e5;padding:4px 11px 11px;border-radius:10px}
+#phoneSetup strong{display:block;margin-top:7px}
+#phoneSetup small{display:block;padding:10px 0}

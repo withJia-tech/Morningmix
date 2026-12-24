@@ -5,7 +5,7 @@ import { mix, addIngredient } from '../src/domain/mixture.js';
 import { judge } from '../src/domain/scoring.js';
 import { LiquidField } from '../src/ui/liquid.js';
 test('coffee remains warm across every allowed quantity', () => {
-  for (let n=0;n<=180;n++) { const [r,g,b] = mix('coffee',n); assert.ok(r>g && g>b); }
+  for (let n=0;n<=recipes.coffee.max;n++) { const [r,g,b] = mix('coffee',n); assert.ok(r>g && g>b); }
 });
 test('both recipes have reachable exact targets across a full year', () => {
   for (const mode of Object.keys(recipes)) for (let n=0;n<365;n++) {
@@ -14,9 +14,9 @@ test('both recipes have reachable exact targets across a full year', () => {
   }
 });
 test('positive pours cap at maximum, subtraction and malformed inputs throw', () => {
-  assert.equal(addIngredient('coffee',179,5),180);
+  assert.equal(addIngredient('coffee',146,5),147);
   for (const q of [0,-1,NaN,Infinity,'5']) assert.throws(() => addIngredient('coffee',0,q));
-  for (const n of [-1,181,NaN,null]) assert.throws(() => mix('coffee',n));
+  for (const n of [-1,148,NaN,null]) assert.throws(() => mix('coffee',n));
 });
 test('visual liquid stays bounded and settles without changing mixture truth', () => {
   const field = new LiquidField(32); field.inject();

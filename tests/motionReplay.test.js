@@ -6,9 +6,10 @@ import { diagnosticsRequested, formatDiagnostics } from '../src/ui/diagnosticsPa
 import { createReplay, calibrate, hold } from './motionReplay.js';
 
 // Thresholds come from the project's own rules, never restated here.
-const { deadband, maxTilt, portionsPerSecond } = MOTION_RULES;
+const { deadband, maxTilt } = MOTION_RULES;
+const portionsPerSecond = recipes.coffee.maxRate / recipes.coffee.portion;
 const GRIP = 30;                                   // comfortable starting beta, any value works
-const portion = recipes.coffee.portion;            // 5 ml
+const portion = recipes.coffee.portion;            // 1 ml
 const expectedFlow = tilt => Math.min(1, Math.max(0, (Math.abs(tilt) - deadband) / (maxTilt - deadband)));
 const last = trace => trace.at(-1);
 const pours = trace => trace.filter(d => d.lastAction?.type === 'POUR' && d.lastAction.accepted);
@@ -56,7 +57,7 @@ test('3. tilt beyond the threshold pours at the intensity the project rules defi
   assert.ok(Math.abs(end.flow - flow) < 1e-3, `flow ${end.flow} should settle at ${flow}`);
   assert.equal(end.state, 'pouring');
   assert.ok(Math.abs(end.tiltFromGrip.pitch - tilt) < 1e-9, 'calibrated tilt is measured from the grip');
-  // 2 s at this intensity: rate = flow x 2 portions/s; allow for the 100 ms smoothing ramp.
+  // 2 s at this intensity: rate = flow x 10 ml/s; allow for the 100 ms smoothing ramp.
   const portions = end.amount / portion;
   assert.ok(portions >= Math.floor(flow * portionsPerSecond * 1.75) && portions <= Math.ceil(flow * portionsPerSecond * 2),
     `${portions} portions in 2 s at flow ${flow.toFixed(3)}`);
@@ -143,20 +144,14 @@ test('diagnostics panel is off unless explicitly requested, and labels every req
   assert.equal(diagnosticsRequested('?diagnostics=1'), true);
   const rows = formatDiagnostics({ permission: 'granted', motion: 'active', state: 'pouring',
     tiltFromGrip: { pitch: 31.5, roll: -2 }, filteredPitch: 31.4, flow: 0.614,
-    lastAction: { type: 'POUR', accepted: true, reason: null, detail: '5 milk' }, amount: 10, triesLeft: 5 });
+    lastAction: { type: 'POUR', accepted: true, reason: null, detail: '1 milk' }, amount: 10, triesLeft: 5 });
   assert.deepEqual(rows.map(([label]) => label),
     ['Permission', 'State', 'Tilt from grip', 'Filtered pitch', 'Pour intensity', 'Last action', 'Cup']);
   assert.equal(rows[4][1], '61%');
-  assert.equal(rows[5][1], 'POUR 5 milk · accepted');
+  assert.equal(rows[5][1], 'POUR 1 milk · accepted');
 });
 
-// Known limitation, kept visible rather than hidden. The pipeline reads the browser's Euler
-// beta/gamma. Near upright (beta ~ 90 degrees) gamma becomes extremely sensitive, so a small twist
-// of the phone while tilting forward through upright reads as a huge roll and stops as "reposition".
-// Fixing it means changing the motion mapping (gameplay), which is outside this change.
-test('known limitation: tilting forward through upright with a slight twist should keep pouring', {
-  todo: 'Euler gamma instability near upright; needs a gravity-vector mapping change'
-}, async () => {
+test('tilting through upright with a slight twist keeps pouring', async () => {
   const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
   // Device-frame gravity for physical pitch p, then a twist t about the screen normal, converted
   // to the beta/gamma a browser reports (W3C Z-X'-Y'' Euler angles).
@@ -173,5 +168,7 @@ test('known limitation: tilting forward through upright with a slight twist shou
     steps.push({ at, beta, gamma });
   }
   const end = last(await r.run(steps));
-  assert.notEqual(end.motion, 'reposition', `stopped as ${end.motion}`);
+  assert.equal(end.motion,'active');
+  assert.ok(end.amount > 0 && end.flow > .9);
+  assert.ok(Math.abs(end.tiltFromGrip.roll) <= 1.01);
 });

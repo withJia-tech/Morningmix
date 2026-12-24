@@ -55,7 +55,7 @@ The policy above preserves the supplied requirements. Run commands from the `mor
 | --- | --- |
 | Recipe reachability, bounds, invalid input, irreversible addition | `tests/mixture.test.js`: both recipes over a full year, positive-only addition and capped quantities |
 | Serve, miss, attempts, fresh cup, completed result | `tests/round.test.js`, `tests/gameEngine.test.js` |
-| Mapping, deadband, full flow and maximum rate | `tests/tiltPour.test.js`: exact ±10° deadband, ±27.5° half flow, ±45° full flow, cap at two portions/sec |
+| Mapping, deadband, full flow and maximum rate | `tests/tiltPour.test.js`: exact ±10° deadband, ±27.5° half flow, ±45° full flow, milk cap at 10 ml/s |
 | Update-rate consistency | `tests/tiltPour.test.js`: 50, 100, 125, 200 and 250 ms sample intervals integrate the same sustained flow |
 | Calibration, recalibration, wraparound and grip pause | `tests/calibration.test.js`, `tests/pipeline.test.js`: fresh neutral grip, wrapped deltas, pause beyond ±55° |
 | Stale input | `tests/sensorSource.test.js`, `tests/tiltPour.test.js`, `tests/gameEngine.test.js`: 250 ms boundary, older readings, stopped streams and cleared partial credit |
@@ -121,7 +121,7 @@ Two more tests check that the diagnostics are a read-only copy and that the pane
 
 **Known limitations found**
 
-- *Near-upright tilt (open TODO test).* The pipeline uses the browser's Euler `beta`/`gamma`. With the phone near upright, a 1° twist reads as a roll of more than 50°, so a forward big pour stops as `reposition` at about 89–90°. Reproduce with `node --test tests/motionReplay.test.js` (reported as TODO). The fix needs a gravity-vector mapping, which changes motion behaviour, so it is not part of this change.
+- *Near-upright tilt.* Resolved in test.9. The former TODO now asserts active motion and committed milk through the vertical transition.
 - *No-sensor browsers.* Desktop Chromium sends one trusted `deviceorientation` event with null values when no sensor exists. The app reports that as `invalid_readings` ("The sensor sent invalid readings") rather than `unsupported`. Seen through the diagnostics panel; the behaviour is unchanged from before test.7.
 - The replay drives `beta`/`gamma` values, not hardware. Real-phone acceptance is still required.
 
@@ -138,3 +138,19 @@ The yolk-swirl candidate (built from test.5) was merged onto test.7. The test.6 
   - Serving a miss used one try and returned intact yolks in an empty bowl. No page errors.
 - **User-reported iPhone result, carried from the candidate's notes** (exact tested URL, build and iOS version unconfirmed): permission, calibration and the neutral stop worked, and the overlay did not obscure gameplay. Swirl was not visible in the yolk or milk animation. This build addresses the yolks; the coffee/milk swirl visuals are unchanged and remain open.
 - **Not verified:** real-phone swirl feel and timing (about 2 s at maximum swirl is an initial tuning choice), and GPU rendering on a real device.
+
+## test.9 acceptance
+
+Run `npm run check`, `npm test`, `npm run experiment`, `npm run build` and `npm run pack:skill`. Run `npm test` again inside the standalone package. The replay matrix includes 12 regular sample periods and an irregular pattern. Precision tests compare committed amounts, not attempted messages. The old upright TODO is a required pass.
+
+For phone acceptance use [the playtest guide](docs/research-and-playtest.md) and [the roadmap checklist](ROADMAP.md). Verify that a brief 15° tilt registers a millilitre, 10° stops immediately and roll alone adds nothing. Compare the chosen weight with an actual scale, then check perceived response. Verify lock and unlock preserve the cup without automatic resume. Simulate crashes and possible drops in `tests/spill.test.js` only. Never drop hardware to test.
+
+On a WebGPU phone check the scene canvas for `data-fluid` and `data-particles`. Record the selected tier, typical and worst frame times, thermal behaviour and any fallback. The software renderer confirms shader execution only.
+
+## test.10 milk sound and motion recovery
+
+In Chromium with synthetic orientation, both 320 × 568 (Canvas fallback) and 390 × 844 (WebGL) showed an amber **Retry motion** after denial and sensor loss. A retry returned the action to green. Both recipes kept the button on screen. Text contrast was 8.2:1.
+
+A gentle pour followed by a steep pour used one 4.6-second looping buffer across multiple accepted millilitres. Returning to neutral ended it. Offline Web Audio checks confirmed increasing level, reversed stereo balance and silence after control expiry. Soy retained its 0.38-second drop effect.
+
+On a physical iPhone, compare a steady 15° tilt with a steeper tilt, listen across a loop boundary, then return to rest. Check the speaker level, the fade, the sound toggle and recovery after locking the screen. These hardware checks are pending.

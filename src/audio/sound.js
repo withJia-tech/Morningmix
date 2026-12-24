@@ -1,5 +1,5 @@
+import { SwirlAudio } from './swirl.js';
 import { synthesizeGurgle } from './gurgle.js';
-import { synthesizeMilkPour, BIG_POUR_FLOW } from './milkPour.js';
 
 // Original 8-bar chiptune. Quiet square/triangle voices; no sampled game melody.
 const MELODY=[
@@ -20,7 +20,7 @@ export class GameAudio {
     if(!this.enabled||!this.visible)return;
     try {
       const Audio=this.Audio();if(!Audio)return;
-      if(!this.ctx){this.ctx=new Audio();this.master=this.ctx.createGain();this.master.gain.value=1;this.master.connect(this.ctx.destination);}
+      if(!this.ctx){this.ctx=new Audio();this.master=this.ctx.createGain();this.master.gain.value=1;this.master.connect(this.ctx.destination);this.swirl=new SwirlAudio(this.ctx,this.master);}
       if(this.ctx.state==='suspended')Promise.resolve(this.ctx.resume()).then(()=>this.syncMusic()).catch(()=>{});
       else this.syncMusic();
     } catch { /* Sound capability is optional; gameplay remains usable. */ }
@@ -35,7 +35,11 @@ export class GameAudio {
   }
   stopVoices(kind){for(const v of [...this.voices])if(!kind||v.kind===kind){try{v.source.stop();}catch{}v.nodes.forEach(n=>n.disconnect());this.voices.delete(v);}}
   stopMusic(){if(this.timer!==null)this.clearTimer(this.timer);this.timer=null;this.stopVoices('music');}
-  silence(){this.stopMusic();if(this.master)this.master.gain.value=0;this.stopVoices();}
+  setSwirl(control,now,mode,accepted) {
+    if(!control || !this.ready()) { this.swirl?.stop(); return; }
+    this.swirl?.update(control,now,mode,accepted);
+  }
+  silence(){this.swirl?.stop();this.stopMusic();if(this.master)this.master.gain.value=0;this.stopVoices();}
   syncMusic(){
     if(!this.ready()||!this.musicWanted){this.stopMusic();return;}
     if(this.timer!==null)return;
@@ -67,18 +71,8 @@ export class GameAudio {
     const source=c.createBufferSource(),gain=c.createGain();source.buffer=buffer;gain.gain.value=volume;
     source.connect(gain);gain.connect(this.master);this.track(source,[source,gain]);source.start();
   }
-  pour(mode,flow=0){
-    if(!this.ready())return;
-    const c=this.ctx;
-    if(mode==='eggs'){this.playBuffer(synthesizeGurgle(c.sampleRate),.28);return;}
-    // A steep tilt (big milk pour) gets a fuller glugging stream instead of the light hiss and blip.
-    if(flow>=BIG_POUR_FLOW){this.playBuffer(synthesizeMilkPour(c.sampleRate),.3);return;}
-    const duration=.24,buffer=c.createBuffer(1,Math.ceil(c.sampleRate*duration),c.sampleRate),a=buffer.getChannelData(0);
-    for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);
-    const source=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();
-    source.buffer=buffer;filter.type='bandpass';filter.frequency.value=1400;filter.Q.value=.5;gain.gain.value=.13;
-    source.connect(filter);filter.connect(gain);gain.connect(this.master);this.track(source,[source,filter,gain]);source.start();
-    this.tone(300,.1,.015,'sine',.04);
+  soyDrop(){
+    if(this.ready())this.playBuffer(synthesizeGurgle(this.ctx.sampleRate),.28);
   }
   collect(){this.tone(660,.12);this.tone(990,.15,.09);}
   finish(won){for(const [i,note]of(won?[523,659,784,1047]:[392,330]).entries())this.tone(note,.2,i*.1,'triangle',.07);}

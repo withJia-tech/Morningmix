@@ -1,0 +1,224 @@
+{
+  "rigs": [
+    {
+      "name": "Reference",
+      "massG": 177,
+      "grip": 30,
+      "periods": [
+        50
+      ],
+      "reactionMs": 150,
+      "noise": 0,
+      "reach": 45
+    },
+    {
+      "name": "Short reach",
+      "massG": 235,
+      "grip": 45,
+      "periods": [
+        65,
+        80,
+        100,
+        85
+      ],
+      "reactionMs": 270,
+      "noise": 0.65,
+      "reach": 30
+    },
+    {
+      "name": "Slow stream",
+      "massG": 145,
+      "grip": 32,
+      "periods": [
+        200
+      ],
+      "reactionMs": 500,
+      "noise": 1.2,
+      "reach": 45
+    }
+  ],
+  "results": [
+    {
+      "rig": "Reference",
+      "mode": "eggs",
+      "rounds": 30,
+      "firstWins": 30,
+      "wins": 30,
+      "exhausted": 0,
+      "interrupted": 0,
+      "exactLast": 30,
+      "firstScore": 100,
+      "firstAbsError": 0,
+      "unit": "drops",
+      "attempts": 1,
+      "seconds": 12.46
+    },
+    {
+      "rig": "Reference",
+      "mode": "coffee",
+      "rounds": 30,
+      "firstWins": 21,
+      "wins": 30,
+      "exhausted": 0,
+      "interrupted": 0,
+      "exactLast": 10,
+      "firstScore": 99.23,
+      "firstAbsError": 1.17,
+      "unit": "ml",
+      "attempts": 1.3,
+      "seconds": 8.71
+    },
+    {
+      "rig": "Short reach",
+      "mode": "eggs",
+      "rounds": 30,
+      "firstWins": 28,
+      "wins": 30,
+      "exhausted": 0,
+      "interrupted": 0,
+      "exactLast": 30,
+      "firstScore": 99.87,
+      "firstAbsError": 0.07,
+      "unit": "drops",
+      "attempts": 1.07,
+      "seconds": 12.93
+    },
+    {
+      "rig": "Short reach",
+      "mode": "coffee",
+      "rounds": 30,
+      "firstWins": 13,
+      "wins": 27,
+      "exhausted": 3,
+      "interrupted": 0,
+      "exactLast": 0,
+      "firstScore": 97.63,
+      "firstAbsError": 4.63,
+      "unit": "ml",
+      "attempts": 2.5,
+      "seconds": 15.72
+    },
+    {
+      "rig": "Slow stream",
+      "mode": "eggs",
+      "rounds": 30,
+      "firstWins": 27,
+      "wins": 30,
+      "exhausted": 0,
+      "interrupted": 0,
+      "exactLast": 30,
+      "firstScore": 99.8,
+      "firstAbsError": 0.1,
+      "unit": "drops",
+      "attempts": 1.1,
+      "seconds": 14.5
+    },
+    {
+      "rig": "Slow stream",
+      "mode": "coffee",
+      "rounds": 30,
+      "firstWins": 14,
+      "wins": 30,
+      "exhausted": 0,
+      "interrupted": 0,
+      "exactLast": 0,
+      "firstScore": 97.6,
+      "firstAbsError": 4.4,
+      "unit": "ml",
+      "attempts": 2.27,
+      "seconds": 16.2
+    }
+  ],
+  "response": [
+    {
+      "phoneG": "unknown",
+      "responseMs": 100,
+      "flowAt200ms": 0.826,
+      "firstMilkMs": 250
+    },
+    {
+      "phoneG": 177,
+      "responseMs": 151.2,
+      "flowAt200ms": 0.658,
+      "firstMilkMs": 300
+    },
+    {
+      "phoneG": 235,
+      "responseMs": 131.2,
+      "flowAt200ms": 0.72,
+      "firstMilkMs": 250
+    },
+    {
+      "phoneG": 405,
+      "responseMs": 99.9,
+      "flowAt200ms": 0.826,
+      "firstMilkMs": 250
+    }
+  ],
+  "volumes": [
+    {
+      "mode": "eggs",
+      "tilt": 10,
+      "unit": "drops",
+      "after1s": 0,
+      "after2s": 0,
+      "after4s": 0
+    },
+    {
+      "mode": "eggs",
+      "tilt": 20,
+      "unit": "drops",
+      "after1s": 0,
+      "after2s": 0,
+      "after4s": 1
+    },
+    {
+      "mode": "eggs",
+      "tilt": 27.5,
+      "unit": "drops",
+      "after1s": 0,
+      "after2s": 1,
+      "after4s": 3
+    },
+    {
+      "mode": "eggs",
+      "tilt": 45,
+      "unit": "drops",
+      "after1s": 1,
+      "after2s": 3,
+      "after4s": 6
+    },
+    {
+      "mode": "coffee",
+      "tilt": 10,
+      "unit": "ml",
+      "after1s": 0,
+      "after2s": 0,
+      "after4s": 0
+    },
+    {
+      "mode": "coffee",
+      "tilt": 20,
+      "unit": "ml",
+      "after1s": 2,
+      "after2s": 4,
+      "after4s": 10
+    },
+    {
+      "mode": "coffee",
+      "tilt": 27.5,
+      "unit": "ml",
+      "after1s": 3,
+      "after2s": 8,
+      "after4s": 18
+    },
+    {
+      "mode": "coffee",
+      "tilt": 45,
+      "unit": "ml",
+      "after1s": 8,
+      "after2s": 18,
+      "after4s": 38
+    }
+  ]
+}

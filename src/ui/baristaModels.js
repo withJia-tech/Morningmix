@@ -22,7 +22,7 @@ export function createCup() {
   group.add(lathe([[0,.01],[1.22,.01],[1.4,.08],[1.44,.13],[1.4,.17],[1.15,.12],[0,.1]],white));
   group.add(lathe([[0,.14],[.62,.14],[.70,.23],[.80,.48],[.88,1.07],[.87,1.13],[.81,1.14],[.79,1.06],[.72,.38],[0,.30]],white));
   mesh(group,new T.CylinderGeometry(.858,.847,.09,48,1,true),mint,[0,.94,0]);
-  handle(group,.94,.69,.34,white);
+  handle(group,1.01,.69,.34,white);
   return {group,surfaceY:1.065,radius:.785};
 }
 export function createMilkJug() {
@@ -32,10 +32,10 @@ export function createMilkJug() {
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(vertices,3));geo.setIndex([0,1,3,1,4,3,1,2,5,1,5,4,0,2,1]);geo.computeVertexNormals();
   group.add(new T.Mesh(geo,new T.MeshPhongMaterial({color:0xbedfe1,side:T.DoubleSide,shininess:90})));
   handle(group,.54,.61,.34,enamel);
-  mesh(group,new T.CylinderGeometry(.36,.36,.015,40),inside,[0,.85,0]);
+  const milk=mesh(group,new T.CylinderGeometry(.36,.36,.015,40),inside,[0,.85,0]);
   label(group,'MILK',.55,.474,'#375d54',.015);
   const spout=new T.Object3D();spout.position.set(-.74,1.055,0);group.add(spout);
-  return {group,spout};
+  return {group,spout,milk};
 }
 export function createEggBowl() {
   const group=new T.Group(),cream=ceramic(0xfff5dc);
