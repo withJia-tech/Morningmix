@@ -7,10 +7,12 @@ The current candidate uses 1 ml milk steps, gravity-based steering near upright,
 - [ ] Compare a gentle one-second pour, a fast pour and a clean stop on iOS Safari and Android Chrome with the phone's usual case.
 - [ ] Check that a deliberate wrist swirl and normal changes in grip never register as a crash. Tune the swerve guard with synthetic traces first.
   - [x] Synthetic traces: hard rocking and circular swirls to 45° at 1–3 Hz stay active. Grip changes of 90° in 200 ms and 120° in 250 ms pause at most. See [the evidence](TESTING.md#swerve-guard-tuning--test11).
-  - [ ] Confirm on a real iPhone and Android phone.
+  - [x] iPhone 17, test.11: owner reports a hard swirl and quick grip change never ended the order.
+  - [ ] Confirm on an Android phone.
 - [ ] Verify lock, unlock, app switching and rotation pause the order. Re-enable motion and calibrate again before resuming. A crash ends only that order for this launch.
   - [x] Replay: hide and show, and rotate and return, wait for the player, recalibrate and keep the cup.
-  - [ ] Confirm on a real iPhone and Android phone, including the lock button.
+  - [x] iPhone 17, test.11: owner reports lock and unlock mid-pour OK.
+  - [ ] Confirm app switching and rotation on iPhone, and all of these on an Android phone.
 - [ ] Check frame time and thermal behaviour on both renderers. Test sudden motion, impacts and possible drops through replay only. Never ask players to drop or throw a phone.
 
 ## Backlog · Trace the shape

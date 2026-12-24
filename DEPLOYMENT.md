@@ -144,5 +144,6 @@ At the owner's request, all earlier commits were replaced by one commit, `d78cac
 - Build `morningmixer-1.6.0-test.11+71e2a89a693a`; runtime SHA-256 `71e2a89a693a5b317e297b9f3ce61405a432dbfab7232a25544f3a40dbfe5220`.
 - Change scope: swerve guard tuning only. See [TESTING.md](TESTING.md#swerve-guard-tuning--test11).
 - Local checks and 112 tests pass. The [web ZIP](downloads/morning-mixer-web.zip) matches the local build. Its SHA-256 is `9f5ffcda92d3dbd240d16f1fa7c57b0f6a1e92ab12d43a4d94916fdde43fc8a2`.
-- Deployed from `main` commit `29fad65bd3dc3057a2d7998d12f882fed06bdaa4`. Actions run 51550976141 succeeded on 24 December 2026. Record phone results here.
-- Real-phone acceptance and production approval are pending.
+- Deployed from `main` commit `29fad65bd3dc3057a2d7998d12f882fed06bdaa4`. Actions run 51550976141 succeeded on 24 December 2026.
+- Owner-reported on iPhone 17, 24 December 2026: hard swirl and quick grip change OK, lock and unlock mid-pour OK, stop at rest OK. iOS version and browser were not reported.
+- Still pending: rotation, app switching, sound, graphics, frame time and heat on iPhone, all Android checks, and production approval.
