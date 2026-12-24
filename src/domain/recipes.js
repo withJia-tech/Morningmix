@@ -1,6 +1,5 @@
 export const COLOR_MODEL = 'warm-food-v2';
 export const US_FL_OZ_ML = 29.5735295625;
-// Single source of truth for the game, the hardware guide and the experimental skill.
 // Viscosities are illustrative room-temperature values. A drop is a dispenser setting.
 function recipe(value) {
   const { capacityMl, initialMl, mlPerUnit, portion, doseLimit = Infinity, viscosityMpaS,
@@ -37,4 +36,3 @@ export function daily(mode, date) {
 export function dayKey(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
-export const dailyOrder = date => Number(date.slice(-2)) % 2 === 0 ? 'eggs' : 'coffee';

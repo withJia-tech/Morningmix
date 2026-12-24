@@ -7,7 +7,7 @@ Reference catalogue updated 3 November 2026. Links below point to primary API sp
 | API | Purpose | Current build |
 | --- | --- | --- |
 | [DeviceOrientationEvent](https://www.w3.org/TR/orientation-event/#deviceorientation) | Pitch, roll and orientation input | Used: beta/gamma provide relative grip and tilt; derived angular speed controls swirl |
-| [DeviceMotionEvent](https://www.w3.org/TR/orientation-event/#devicemotion) | Acceleration and rotation-rate input | Reference option; not currently used. Any addition must feed the same intent pipeline |
+| [DeviceMotionEvent](https://www.w3.org/TR/orientation-event/#devicemotion) | Acceleration and rotation-rate input | Used when available: `accelerationIncludingGravity` pauses play after an impact or possible drop. It never pours |
 | [Screen Orientation API](https://www.w3.org/TR/screen-orientation/) | Detect screen orientation changes | Used when available, with legacy orientation/resize fallbacks; no OS-lock guarantee |
 | [Page Visibility API](https://html.spec.whatwg.org/multipage/interaction.html#page-visibility) | Pause sensors when the page is hidden | Used with pagehide; a focus change alone does not cancel a native permission prompt |
 | [Web Audio API](https://www.w3.org/TR/webaudio/) | Gesture-activated synthesized sound | Used directly for local sound synthesis |
@@ -50,15 +50,6 @@ No third-party pack from this catalogue is included in the current build. The bu
 | `assets/breakfast-anime.png` | Reused from the v1.5 source export. Its original `docs/ART_DIRECTION.md` records built-in image generation followed by an anime-style edit; user reference pictures are not distributed |
 | `assets/barista-chibi.png` | Generated for this testing build; the exact prompt and asset dimensions are recorded in `docs/ui-style-guide.md` |
 
-## Design references
-
-- Chibi proportions: oversized head, compact body, simplified limbs.
-- Toon/cel shading rather than realistic PBR.
-- Rounded UI, high-saturation candy palette, soft shadows.
-- Reduced-motion alternative for camera sway, particles and repeated motion.
-
-Use a barista persona for coffee, following the user's naming correction. The home mascot stays unchanged. Play scenes now use original 3D cup, milk pitcher, bowl and soy-bottle meshes, a Canvas liquid texture and bounded UI animation. Reduced-motion preference disables vessel movement, rings and liquid advection; the camera stays fixed.
-
 ## Source material
 
 - User-supplied directory tree, event pipeline, AGENTS.md, POUR-intent example and product brief, 3 November 2026. The current brief takes precedence over conflicting historical source notes.
@@ -81,4 +72,4 @@ The thresholds and visual-fluid mapping are product choices, not values prescrib
 - Three.js 0.180.0 from the official npm `three` package; package SHA-1 `b930cabfb524f6d36bf63e874b4d866888b50487`. Only `three.module.min.js`, `three.core.min.js` and the exact release MIT licence are bundled under `assets/vendor/three/`.
 - Original procedural mesh assets live in `src/ui/baristaModels.js`; no third-party model pack was used. The scene includes geometry, lighting and live transforms, rather than a pre-rendered picture.
 - The eight-bar soundtrack and soy gurgle are original procedural audio. No Mario recording, melody, sample or sound asset is distributed.
-- API references: https://threejs.org/docs/pages/WebGLRenderer and https://threejs.org/docs/pages/LatheGeometry.html; official CanvasTexture documentation at https://threejs.org/manual/pages/canvas-textures.html.
+- API references: [WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer), [LatheGeometry](https://threejs.org/docs/pages/LatheGeometry.html) and [canvas textures](https://threejs.org/manual/pages/canvas-textures.html).

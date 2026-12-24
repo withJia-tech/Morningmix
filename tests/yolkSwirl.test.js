@@ -35,7 +35,6 @@ test('yolk poses stay inside bowl; reduced motion fades without orbiting',()=>{
  }
 });
 test('real motion pipeline: roll blends without soy, forward tilt adds soy without blending',async()=>{
- // Ported to the shared replay harness, which runs the app's own motion session wiring.
  const p=createReplay({mode:'eggs'});await p.run([{enable:true},...calibrate(0,30)]);const swirl=new YolkSwirl();
  for(let at=650;at<=3000;at+=50){
   await p.step({at,beta:30,gamma:20*Math.sin((at-650)/180)});

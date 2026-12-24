@@ -1,17 +1,16 @@
-// Pure scoring for the optional shape bonus. No link to colour, volume or tries.
+// Pure scoring for the latte art bonus. No link to colour, volume or tries.
 // Points are {x,y}: x grows to the right, y grows toward the player.
 // resolution allows for the small distance that resampling alone can add.
 export const SHAPE_RULES = Object.freeze({ points: 64, phases: 8, falloff: 3, resolution: .004,
   stepRatio: .02, minSpan: 10, nearRatio: .08, maxLengthRatio: 1.25 });
 const curve = (n,fn) => Object.freeze(Array.from({length:n+1},(_,i) => Object.freeze(fn(i/n))));
 const turn = 2*Math.PI;
+// Closed latte art outlines.
 export const shapes = Object.freeze({
-  heart: Object.freeze({ closed: true, path: curve(256,t => { const a=t*turn;
-    return { x: 16*Math.sin(a)**3, y: -(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)) }; }) }),
-  leaf: Object.freeze({ closed: true, path: curve(256,t => { const a=t*turn;
-    return { x: 7*Math.sin(a)*Math.abs(Math.sin(a/2)), y: -16*Math.cos(a) }; }) }),
-  spiral: Object.freeze({ closed: false, path: curve(256,t => { const a=t*2.25*turn, r=2+14*t;
-    return { x: r*Math.cos(a), y: r*Math.sin(a) }; }) })
+  heart: curve(256,t => { const a=t*turn;
+    return { x: 16*Math.sin(a)**3, y: -(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)) }; }),
+  leaf: curve(256,t => { const a=t*turn;
+    return { x: 7*Math.sin(a)*Math.abs(Math.sin(a/2)), y: -16*Math.cos(a) }; })
 });
 
 const dist = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
@@ -30,9 +29,9 @@ function thin(path) {
   if (kept.at(-1) !== path.at(-1)) kept.push(path.at(-1));
   return kept;
 }
-// Closed paths omit the repeated end point. Open paths include both ends.
-function resample(path,n,closed) {
-  const gap = pathLength(path)/(closed ? n : n-1), out = [];
+// The repeated end point is omitted.
+function resample(path,n) {
+  const gap = pathLength(path)/n, out = [];
   let i = 1, walked = 0;
   for (let k = 0; k < n; k++) {
     const want = k*gap;
@@ -51,10 +50,10 @@ function frame(points) {
 const targets = new Map();
 function target(id) {
   if (!targets.has(id)) {
-    const { path, closed } = shapes[id], { points:n, phases } = SHAPE_RULES;
+    const path = shapes[id], { points:n, phases } = SHAPE_RULES;
     // Finer starting offsets stop a different starting point from costing score.
-    const fine = frame(resample(path,closed ? n*phases : n,closed));
-    targets.set(id,{ closed, fine:fine.points, diagonal:span(fine.points), length:pathLength(path)/fine.size });
+    const fine = frame(resample(path,n*phases));
+    targets.set(id,{ fine:fine.points, diagonal:span(fine.points), length:pathLength(path)/fine.size });
   }
   return targets.get(id);
 }
@@ -69,15 +68,14 @@ export function scoreShape(id,trace,{ minSpan = SHAPE_RULES.minSpan } = {}) {
   if (drawn < minSpan) return reject('too_small');
   const { points:n, phases, falloff, resolution, nearRatio, maxLengthRatio } = SHAPE_RULES;
   const goal = target(id), path = thin(trace), gap = dist(path[0],path.at(-1))/drawn;
-  if (goal.closed) path.push(path[0]);
-  const { size, points } = frame(resample(path,n,goal.closed));
-  const stride = goal.closed ? phases : 1, total = goal.fine.length;
+  path.push(path[0]);
+  const { size, points } = frame(resample(path,n));
+  const total = goal.fine.length;
   let best = Infinity;
-  for (const way of [1,-1]) for (let offset = 0; offset < (goal.closed ? total : 1); offset++) {
+  for (const way of [1,-1]) for (let offset = 0; offset < total; offset++) {
     let sum = 0;
     for (let i = 0; i < n; i++) {
-      const at = way === 1 ? offset+i*stride : offset+(goal.closed ? total-i*stride : n-1-i);
-      sum += dist(points[i],goal.fine[at%total]);
+      sum += dist(points[i],goal.fine[(offset+total+way*i*phases)%total]);
     }
     best = Math.min(best,sum/n);
   }
@@ -87,11 +85,11 @@ export function scoreShape(id,trace,{ minSpan = SHAPE_RULES.minSpan } = {}) {
   const lengthRatio = pathLength(path)/size/goal.length;
   const repeat = Math.min(1,maxLengthRatio/lengthRatio);
   const score = Math.round(100*Math.max(0,Math.min(1,1-falloff*Math.max(0,distance-resolution)))*coverage*repeat);
-  return Object.freeze({ score, distance, coverage, lengthRatio, reason:null, cue:cue(id,goal,score,gap,repeat,missed) });
+  return Object.freeze({ score, distance, coverage, lengthRatio, reason:null, cue:cue(id,score,gap,repeat,missed) });
 }
-function cue(id,goal,score,gap,repeat,missed) {
+function cue(id,score,gap,repeat,missed) {
   if (repeat < 1) return `Draw the ${id} once, in one smooth line.`;
-  if (goal.closed && gap > .15) return `Join the ends of the ${id}.`;
+  if (gap > .15) return `Join the ends of the ${id}.`;
   if (missed.length) {
     const x = mean(missed,p => p.x), y = mean(missed,p => p.y);
     const side = Math.abs(y) >= Math.abs(x) ? (y < 0 ? 'top' : 'bottom') : (x < 0 ? 'left side' : 'right side');

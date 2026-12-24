@@ -9,7 +9,7 @@ import { createReplay, calibrate, hold } from './motionReplay.js';
 const { deadband, maxTilt } = MOTION_RULES;
 const portionsPerSecond = recipes.coffee.maxRate / recipes.coffee.portion;
 const GRIP = 30;                                   // comfortable starting beta, any value works
-const portion = recipes.coffee.portion;            // 1 ml
+const portion = recipes.coffee.portion;
 const expectedFlow = tilt => Math.min(1, Math.max(0, (Math.abs(tilt) - deadband) / (maxTilt - deadband)));
 const last = trace => trace.at(-1);
 const pours = trace => trace.filter(d => d.lastAction?.type === 'POUR' && d.lastAction.accepted);

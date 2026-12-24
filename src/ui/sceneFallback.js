@@ -42,7 +42,6 @@ export class BreakfastScene {
     if(this.disposed)return;
     if(now-this.lastDraw<30){this.request();return;}
     const dt=this.lastDraw?Math.min(.05,(now-this.lastDraw)/1000):1/30;this.lastDraw=now;
-    // Use logical layout dimensions; only the bottle and liquid respond to sensors.
     const canvas=this.canvas,w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),dpr=Math.min(devicePixelRatio||1,2);
     if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
     const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
@@ -86,7 +85,6 @@ export class BreakfastScene {
       }
     }
     const edge=ctx.createRadialGradient(x,y,r*.87,x,y,r);edge.addColorStop(0,'#00000000');edge.addColorStop(1,'#35221142');circle(x,y,r,edge);
-    // Soft specular patches are surface lighting, not outlined ripple graphics.
     ctx.save();ctx.translate(x,y);ctx.rotate(-.45+Math.max(-.08,Math.min(.08,drive*.025)));
     ctx.filter='blur(5px)';ctx.beginPath();ctx.ellipse(-r*.28,-r*.57,r*.27,r*.042,0,0,Math.PI*2);ctx.fillStyle='#fff5d932';ctx.fill();ctx.restore();
     if(pouring){

@@ -1,6 +1,4 @@
-// Development-only motion diagnostics. Off unless the page URL carries ?diagnostics=1.
-// Read-only: it renders a frozen snapshot and holds no reference to the engine, bus or sensors.
-// It does not record history, persist anything or send data anywhere.
+// Development only: shown with ?diagnostics=1. Read-only, with no history or storage.
 
 export function diagnosticsRequested(search) {
   return new URLSearchParams(search ?? '').get('diagnostics') === '1';
@@ -8,7 +6,6 @@ export function diagnosticsRequested(search) {
 
 const signed = value => Number.isFinite(value) ? `${value >= 0 ? '+' : '−'}${Math.abs(value).toFixed(1)}°` : '—';
 
-// Pure formatting so it can be tested without a browser.
 export function formatDiagnostics(d) {
   const action = d.lastAction
     ? `${d.lastAction.type}${d.lastAction.detail ? ` ${d.lastAction.detail}` : ''} · ${d.lastAction.accepted ? 'accepted' : `rejected (${d.lastAction.reason ?? 'unknown'})`}`

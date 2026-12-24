@@ -31,5 +31,6 @@ claiming motion works on hardware.
 ## Current phase
 
 Testing build:
+
 - History is ephemeral and refreshed on launch.
 - Persistent daily cache is deferred.

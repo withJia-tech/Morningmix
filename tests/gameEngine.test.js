@@ -67,7 +67,7 @@ test('engine accepts the specified negative full tilt and rejects overclaimed ha
   f.earn({pitch:-45});assert.equal(f.pour().accepted,true);assert.equal(f.engine.snapshot().round.amount,1);
 });
 test('motion status intents cannot skip calibration or reopen a stopped epoch', () => {
-  let at=0;const engine=createGameEngine({now:()=>at});engine.startRound('coffee','2026-11-03');
+  const at=0,engine=createGameEngine({now:()=>at});engine.startRound('coffee','2026-11-03');
   assert.equal(engine.snapshot().motion,'calibration_required');
   const epoch=engine.beginMotion(),bus=createIntentBus(engine.accept);
   const status=state=>bus.publish({type:'MOTION_STATUS',state,epoch,at,source:'sensor'});

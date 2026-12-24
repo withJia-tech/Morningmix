@@ -4,7 +4,7 @@ import { TiltPour, mapTilt } from '../src/motion/tiltPour.js';
 import { MotionFilter } from '../src/motion/motionFilter.js';
 const feed=(t,at,pitch=45,roll=0)=>t.sample('coffee',{at,pitch,roll,stopFlow:Math.abs(pitch)<=10},7);
 test('tilt accumulates bounded portions; no initial or stationary neutral pour', () => {
-  const t=new TiltPour(); let pours=[];
+  const t=new TiltPour(), pours=[];
   for(let at=0;at<=1000;at+=50) pours.push(...feed(t,at).filter(x=>x.type==='POUR'));
   assert.equal(pours.length,10); assert.ok(pours.every(p=>p.amount===1 && p.ingredient==='milk' && p.source==='tilt'));
 });

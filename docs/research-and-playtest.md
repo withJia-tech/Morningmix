@@ -7,7 +7,7 @@
 3. Keep the tilt steady and rock the wrist in short, smooth arcs. Watch the stream land left and right. Listen for the milk swirl after the first millilitre. It follows the pour and pans toward each turn. A steady sideways lean holds aim and brings the sound back to the steady pour.
 4. Narrow the arcs and move through the centre. Return to the calibrated grip to stop. Wait for the colour to settle before serving.
 
-The score in this build measures colour. [Trace the shape](../ROADMAP.md) is a proposed bonus. It has no effect on current scores.
+The score in this build measures colour. [Latte art](../ROADMAP.md) is a proposed bonus. It has no effect on current scores.
 
 ## What informed the design
 

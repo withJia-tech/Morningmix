@@ -67,7 +67,6 @@ document.addEventListener('click', event => {
 window.addEventListener('hashchange',openRoute);
 openRoute();
 
-// Development only: ?diagnostics=1 shows a read-only motion panel. Off in normal play.
 if (diagnosticsRequested(location.search)) {
   const panel = createDiagnosticsPanel(document);
   const frame = () => { panel.render(session.diagnostics()); requestAnimationFrame(frame); };

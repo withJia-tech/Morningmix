@@ -1,7 +1,5 @@
-// Motion input session: sensor source -> calibration -> filter -> tilt mapper -> intent bus.
-// Moved out of main.js unchanged so the app and the replay tests run the same wiring.
-// Browser objects are injected (sensor environment, orientation guard, visibility check, clock).
-// The engine stays the only writer of game state; this module only proposes intents.
+// Sensor source -> calibration -> filter -> tilt mapper -> intent bus.
+// Browser objects are injected so the app and the replay tests share this wiring.
 import { SensorSource } from './sensorSource.js';
 import { Grip } from './grip.js';
 import { TiltPour } from './tiltPour.js';
@@ -78,9 +76,9 @@ export function createMotionSession({ engine, bus, env, guard, isVisible, now })
 
   return Object.freeze({
     enable, stop,
-    // Page hidden or closed: stop only if motion is running (same rule main.js used).
+    // Page hidden or closed: stop only if motion is running.
     interrupt(reason) { if (ACTIVE_STATES.includes(engine.snapshot().motion)) stop(reason); },
-    // Read-only copy for the diagnostics panel and tests. Mutating it changes nothing.
+    // Read-only copy for the diagnostics panel and tests.
     diagnostics() {
       const s = engine.snapshot();
       return Object.freeze({

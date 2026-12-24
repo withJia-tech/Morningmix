@@ -33,7 +33,6 @@ export function createReplay({ mode = 'coffee', date = '2026-11-08', permission 
   const guard = createOrientationGuard(reason => session.stop(reason), win);
   session = createMotionSession({ engine, bus, env: fake.env, guard,
     isVisible: () => doc.visibilityState === 'visible', now: fake.env.now });
-  // Same one-line wiring as src/main.js.
   observeVisibility(reason => session.interrupt(reason), doc, win);
   engine.startRound(mode, date);
 

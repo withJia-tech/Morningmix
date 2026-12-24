@@ -1,7 +1,7 @@
 import { SwirlAudio } from './swirl.js';
 import { synthesizeGurgle } from './gurgle.js';
 
-// Original 8-bar chiptune. Quiet square/triangle voices; no sampled game melody.
+// Original 8-bar chiptune.
 const MELODY=[
   74,0,79,81,0,79,76,74, 71,74,0,76,79,0,76,0,
   72,0,76,79,81,79,0,76, 74,71,0,69,71,74,0,0,
@@ -33,7 +33,7 @@ export class GameAudio {
     const voice={source,nodes,kind};this.voices.add(voice);
     source.onended=()=>{nodes.forEach(n=>n.disconnect());this.voices.delete(voice);};
   }
-  stopVoices(kind){for(const v of [...this.voices])if(!kind||v.kind===kind){try{v.source.stop();}catch{}v.nodes.forEach(n=>n.disconnect());this.voices.delete(v);}}
+  stopVoices(kind){for(const v of [...this.voices])if(!kind||v.kind===kind){try{v.source.stop();}catch{/* already stopped */}v.nodes.forEach(n=>n.disconnect());this.voices.delete(v);}}
   stopMusic(){if(this.timer!==null)this.clearTimer(this.timer);this.timer=null;this.stopVoices('music');}
   setSwirl(control,now,mode,accepted) {
     if(!control || !this.ready()) { this.swirl?.stop(); return; }

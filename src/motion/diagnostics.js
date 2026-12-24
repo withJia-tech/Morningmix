@@ -1,5 +1,4 @@
-// Pure, read-only interpretation of motion state for the development diagnostics panel.
-// Nothing here changes game state; it only labels values the engine and pipeline already hold.
+// Pure labels for the diagnostics panel.
 import { ACTIVE_STATES } from '../domain/motionRules.js';
 
 const BLOCKED = new Set(['denied','permission_blocked','security_restriction','unsupported','insecure',

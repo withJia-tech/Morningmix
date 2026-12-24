@@ -4,13 +4,13 @@
 
 Bright rounded chibi anime, candy accents, warm food colours, soft shadows and glossy highlights. The mascot is a barista for the coffee theme. Retain readable dark green text, cream surfaces, mint and peach accents, generous rounded controls, and an uncluttered target/cup comparison. The food palette remains the deterministic warm-food-v2 model.
 
-Use oversized heads, compact bodies and simplified limbs, with toon/cel shading rather than realistic PBR. The current implementation uses generated raster artwork and a Canvas scene; a real-time 3D engine remains an option in REFERENCES.md. Any later camera sway, particles or repeated motion must have a reduced-motion alternative. Preserve the fixed game surface and readable target comparison.
+Use oversized heads, compact bodies and simplified limbs, with toon/cel shading rather than realistic PBR. The home screen uses generated raster artwork, and play scenes use Three.js models. Any later camera sway, particles or repeated motion must have a reduced-motion alternative. Preserve the fixed game surface and readable target comparison.
 
-The home screen introduces the oversized mascot and today's order. The play screen gives the target, current cup, one motion control, motion status and Serve clear places. There is no milk/soy add button. Help explains neutral grip and portrait rotation lock. A failure keeps the cup visible and offers retry; it does not silently switch to another input method.
+The home screen introduces the oversized mascot and both orders. The play screen gives the target, current cup, one motion control, motion status and Serve clear places. There is no milk/soy add button. Help explains neutral grip and portrait rotation lock. A failure keeps the cup visible and offers retry; it does not silently switch to another input method.
 
 Only the vessel and liquid react to phone movement. The page itself never receives sensor-based transforms. Short spring-style mascot/amount/result animations provide feedback; reduced-motion preference disables those animations and liquid motion. Sound is synthesized after a user gesture and has an explicit toggle.
 
-The existing liquid-field renderer is a bounded dye effect, not physical fluid simulation. The scene renders engine-owned quantity. Neutral or lifecycle stop removes the visible pouring stream immediately while the remaining liquid can settle. A scored miss clears the visual dye field for the fresh cup.
+The liquid surface is a visual effect. The scene renders engine-owned quantity. Neutral or lifecycle stop removes the visible pouring stream immediately while the remaining liquid can settle. A scored miss clears the visual dye field for the fresh cup.
 
 ## Assets
 
@@ -25,4 +25,4 @@ Creation prompt:
 
 ## Layout acceptance
 
-Check 320px and 390px phone widths plus desktop. Confirm no horizontal overflow, readable target and quantities, reachable Enable/Serve controls with browser chrome, and visible keyboard focus. Verify that the game surface stays fixed relative to the viewport, while acknowledging OS rotation can still reflow that viewport. Browser visual validation has not yet run for this candidate.
+Check 320px and 390px phone widths plus desktop. Confirm no horizontal overflow, readable target and quantities, reachable Enable/Serve controls with browser chrome, and visible keyboard focus. Verify that the game surface stays fixed relative to the viewport, while acknowledging OS rotation can still reflow that viewport.

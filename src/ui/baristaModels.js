@@ -1,4 +1,3 @@
-// Original, reusable 3D mesh assets. No downloads, model loaders or remote textures.
 import * as T from '../../assets/vendor/three/three.module.min.js';
 const ceramic = colour => new T.MeshPhongMaterial({color:colour,shininess:90,specular:0x777777});
 const lathe = (points,material) => new T.Mesh(new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),48),material);

@@ -3,22 +3,23 @@ import assert from 'node:assert/strict';
 import { shapes, scoreShape } from '../src/domain/shapes.js';
 import { Grip } from '../src/motion/grip.js';
 
-const heart=shapes.heart.path, score=(id,path,options)=>scoreShape(id,path,options).score;
+const heart=shapes.heart, score=(id,path,options)=>scoreShape(id,path,options).score;
 const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i/(n-1)));
 const line=many(50,t=>({x:30*t,y:0})), dot=many(50,()=>({x:3,y:3}));
+const spiral=many(257,t=>{const a=4.5*Math.PI*t,r=2+14*t;return {x:r*Math.cos(a),y:r*Math.sin(a)};});
 const wobble=k=>heart.map((p,i)=>({x:p.x+k*Math.sin(i/9),y:p.y+k*Math.cos(i/13)}));
 
 test('a matching trace earns 100 at any speed, size, place, direction or closed starting point',()=>{
-  for(const [id,{path,closed}] of Object.entries(shapes)) {
+  for(const [id,path] of Object.entries(shapes)) {
     const same=[path,path.map(p=>({x:p.x*3+40,y:p.y*3-9})),[...path].reverse(),
       path.flatMap((p,i)=>i%5?[p]:[p,p,p]),path.filter((_,i)=>i<128||i%2===0)];
-    if(closed)for(const k of [1,37,100,201])same.push([...path.slice(k),...path.slice(1,k+1)]);
+    for(const k of [1,37,100,201])same.push([...path.slice(k),...path.slice(1,k+1)]);
     same.forEach((trace,i)=>assert.equal(score(id,trace),100,`${id} variant ${i}`));
   }
 });
 test('imperfect hearts beat unrelated shapes, and shortcuts cannot score high',()=>{
-  const shortcuts={line,spiral:shapes.spiral.path,partSpiral:shapes.spiral.path.slice(0,128),half:heart.slice(0,128),
-    twice:[...heart,...heart],upsideDown:heart.map(p=>({x:p.x,y:-p.y})),leaf:shapes.leaf.path,
+  const shortcuts={line,spiral,partSpiral:spiral.slice(0,128),half:heart.slice(0,128),
+    twice:[...heart,...heart],upsideDown:heart.map(p=>({x:p.x,y:-p.y})),leaf:shapes.leaf,
     scribble:many(60,t=>({x:Math.round(t*59)%2?20:-20,y:20*t-10}))};
   for(const [name,path] of Object.entries(shortcuts)) {
     assert.ok(score('heart',path)<50,`${name}: ${score('heart',path)}`);

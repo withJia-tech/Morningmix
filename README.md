@@ -65,7 +65,7 @@ flowchart LR
 
 </details>
 
-`src/motion/motionSession.js` wires the motion stages together (it used to live inside `src/main.js`), so the app and the replay tests run the same code. `src/main.js` only connects the session to the page and decides nothing about quantities. See `ARCHITECTURE.md` for the validation rules, failure states and lifecycle.
+`src/motion/motionSession.js` wires the motion stages together, so the app and the replay tests run the same code. `src/main.js` only connects the session to the page and decides nothing about quantities. See `ARCHITECTURE.md` for the validation rules, failure states and lifecycle.
 
 ## Codebase structure
 
@@ -78,6 +78,8 @@ src/
     mixture.js              Authored colour ramps; adding ingredient (never subtracting)
     round.js                5 attempts; serving; a miss starts a fresh cup
     scoring.js              Colour distance, match within 6 RGB units, percentage
+    shapes.js               Latte art scoring for heart and leaf (not in the game yet)
+    handling.js             Phone and tool weight → response time
     motionRules.js          11° start, 10° stop, 45° full flow, elapsed-time integration
   game/
     gameEngine.js           State machine; the only writer of amount, attempts, score
@@ -150,17 +152,18 @@ Sound starts after your first tap and stops on mute, background, menu and comple
 
 ## Validation status
 
-Automated checks and tests are synthetic: they prove logic, not hardware. Browser and deployment evidence is recorded in `DEPLOYMENT.md` and `docs/release-checklist.md`. Physical iPhone acceptance (motion, sound, 3D rendering) is still pending. Treat this as a testing candidate, not a verified release.
+This is a testing build. The owner has checked swirl, lock and stop on an iPhone 17. Rotation, sound, 3D appearance and Android are still untested. See [the evidence](TESTING.md#current-evidence).
 
 ## Read first
 
 - `AGENTS.md`: rules for anyone (or any agent) changing the code.
-- `PRODUCT.md`: brief and labelled implementation decisions.
+- `PRODUCT.md`: brief and current behaviour.
 - `ARCHITECTURE.md`: authority, data flow, lifecycle and state ownership.
-- `TESTING.md`: evidence standards and the real-phone walkthrough.
-- `MEMORY.md`: decisions, regressions and open questions.
+- `TESTING.md`: test coverage, evidence and known limits.
+- `DEPLOYMENT.md`: release gates and history.
+- `MEMORY.md`: locked decisions and lessons.
 - `REFERENCES.md`: source provenance and platform documentation.
-- `docs/engineering-notes.md`: motion engineering notes (diagnostics, replay, yolk swirl), with findings and lessons.
+- `docs/engineering-notes.md`: how the motion code changed, and why.
 - `docs/motion-mapping.md`: exact thresholds and intent semantics.
 - `docs/ui-style-guide.md`: visual rules and asset provenance.
 
