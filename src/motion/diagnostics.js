@@ -4,7 +4,7 @@ import { ACTIVE_STATES } from '../domain/motionRules.js';
 
 const BLOCKED = new Set(['denied','permission_blocked','security_restriction','unsupported','insecure',
   'no_readings','permission_timeout','error']);
-const OFF = new Set(['off','calibration_required','completed']);
+const OFF = new Set(['off','calibration_required','completed','crashed']);
 
 // Neutral / pouring only exist while active. Setup states are "starting"; failures that need the
 // player or browser to change something are "blocked"; recoverable interruptions are "paused".

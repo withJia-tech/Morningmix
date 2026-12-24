@@ -38,7 +38,8 @@ export function createReplay({ mode = 'coffee', date = '2026-11-08', permission 
   engine.startRound(mode, date);
 
   async function step(s) {
-    if (s.enable) await session.enable();
+    if (s.enable) await session.enable(s.options);
+    else if (s.serve) { session.stop(); engine.submit(); }
     else if (s.rotate) {
       Object.assign(win.screen.orientation, { type: 'landscape-primary', angle: 90 });
       win.dispatchEvent(new Event('orientationchange'));

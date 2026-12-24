@@ -16,6 +16,12 @@ export function formatDiagnostics(d) {
   return [
     ['Permission', d.permission],
     ['State', `${d.state} (${d.motion})`],
+    ...(d.profile ? [
+      ['Grip', `${d.profile.hz.toFixed(0)} Hz · ±${d.profile.noiseDeg.toFixed(1)}° RMS`],
+      ['Reach', `${d.profile.fullTilt.toFixed(0)}° tilt · ${d.profile.rollReach.toFixed(0)}° roll`],
+      ['Phone', d.profile.phoneG ? `${d.profile.phoneG} g` : 'Unspecified'],
+      ['Tool', `${d.profile.toolG.toFixed(1)} g · ${Math.round(d.profile.responseMs)} ms`]
+    ] : []),
     ['Tilt from grip', d.tiltFromGrip ? `${signed(d.tiltFromGrip.pitch)} pitch · ${signed(d.tiltFromGrip.roll)} roll` : '—'],
     ['Filtered pitch', signed(d.filteredPitch)],
     ['Pour intensity', `${Math.round(d.flow * 100)}%`],

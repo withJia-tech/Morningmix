@@ -1,3 +1,4 @@
+import { ImpactGuard } from './safety.js';
 import { sensorFailure, ACTIVE_STATES } from './motionErrors.js';
 import { MOTION_RULES } from '../domain/motionRules.js';
 import { hasSecureContext } from '../platform/secureContext.js';
@@ -6,6 +7,8 @@ export function browserSensorEnvironment(win = window) {
   return { secure: hasSecureContext(win), Orientation: win.DeviceOrientationEvent,
     now: () => win.performance.now(),
     add: fn => win.addEventListener('deviceorientation',fn), remove: fn => win.removeEventListener('deviceorientation',fn),
+    addMotion: win.DeviceMotionEvent ? fn => win.addEventListener('devicemotion',fn) : null,
+    removeMotion: fn => win.removeEventListener('devicemotion',fn),
     setInterval: (fn,ms) => win.setInterval(fn,ms), clearInterval: id => win.clearInterval(id) };
 }
 export class SensorSource {
@@ -15,6 +18,8 @@ export class SensorSource {
   }
   stateTo(state) { this.state = state; this.onState(state); }
   cleanup() {
+    if (this.motionListener) this.env.removeMotion(this.motionListener);
+    this.motionListener = null;
     if (this.listener) this.env.remove(this.listener);
     if (this.timer !== null) this.env.clearInterval(this.timer);
     this.listener = null; this.timer = null;
@@ -56,6 +61,15 @@ export class SensorSource {
         } catch { this.stop('error'); }
       };
       this.env.add(this.listener);
+      if (this.env.addMotion && this.env.removeMotion) {
+        const impact = new ImpactGuard();
+        this.motionListener = event => {
+          if (generation !== this.generation) return;
+          if (!this.canRead()) return this.stop();
+          if (impact.sample(event.accelerationIncludingGravity,this.env.now())) this.stop('jolt');
+        };
+        this.env.addMotion(this.motionListener);
+      }
       this.timer = this.env.setInterval(() => {
         if (generation !== this.generation) return;
         try {

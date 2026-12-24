@@ -73,3 +73,11 @@ Navigation stops motion immediately; selecting another recipe never pours or con
 Wrist roll blends the two yolks irreversibly as a presentation effect. Either rotation direction accumulates mixing; reversing direction cannot restore intact yolks. Forward/back tilt alone adds soy and retains the yolks. Screen orientation changes still pause. This uses the existing relative-roll-speed signal, not compass yaw or an acceleration-based circular gesture classifier.
 
 The yolks orbit, shrink and fade into the existing scored mixture colour; reduced-motion mode fades without orbital movement. About two seconds at maximum accepted swirl completes blending; weaker motion takes longer. This is a visual tuning choice, not a change to motion or scoring thresholds. Visual blend progress survives menu/recipe navigation within the launch; a scored miss starts a fresh bowl. Reload resets session state.
+
+## Motion and spills candidate · test.9
+
+The live rules for this candidate are in [motion mapping](docs/motion-mapping.md). Milk uses 1 ml steps, with the same 10 ml/s settled cap. Soy remains in whole drops. The personal grip, optional phone weight and practice movement influence response. Only the engine can accept a portion. Its accepted amount controls colour, level, remaining tool load and pour effects.
+
+A screen lock signalled by page hide, ordinary rotation, unconfirmed jump, impact or possible drop pauses motion. A corroborated extreme swerve ends the active recipe for this launch. No score is fabricated. Both visible and background interruptions require an explicit restart unless the order has ended.
+
+The optional shape-tracing challenge is [backlogged](ROADMAP.md). The current colour match remains independent.

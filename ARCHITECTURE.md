@@ -25,23 +25,11 @@ The core consists of pure domain rules and the game state machine. Motion, UI, a
 
 ## Motion mapping
 
-```text
-pitch delta = current pitch - calibrated neutral pitch
-flow = clamp((abs(pitch delta) - deadband) / (maxTilt - deadband), 0, 1)
-credit += flow * portionsPerSecond * deltaTime
-when credit >= 1: emit POUR for one portion
-```
+Calibration averages a stable grip, projects gravity through upright and optionally learns comfortable tilt and roll ranges. A practice stage cannot emit any pours. The reusable Grip component applies a bounded, mass-dependent pitch response and a separate noise-gated roll filter. The standard physical start threshold is 11°, stop is immediate at 10° or less and full rate occurs at 45°. The absolute grip range is limited to 55°.
 
-Defaults:
+Mapper and engine independently accumulate trapezoidal flow over valid intervals of up to 250 ms. Milk uses 1 ml portions and a 10 ml/s cap. Soy uses whole drops with a viscosity-adjusted rate. A matching accepted control earns a bounded number of portions valid only at that sample. Neutral clears fractional credit. See [motion mapping](docs/motion-mapping.md) for formulas and defaults.
 
-- Deadband: 10 degrees
-- Full flow: 45 degrees
-- Maximum: 2 portions per second
-- Portion: 5 ml or 1 drop
-- Stale reading cutoff: 250 ms
-- Grip-change pause: 55 degrees
-
-Normalize the pitch difference to its shortest wrapped angle before filtering, so crossing ±180° does not create a false grip jump. Mapping uses the filtered relative angle; raw absolute pitch within 10° stops flow immediately and clears partial credit. Both forward and backward tilt pour. The sign remains available for vessel rendering. Side-to-side roll speed determines visual swirl without adding ingredient. Integrate the actual elapsed time for valid intervals up to 250 ms; a longer gap clears credit and stops input. Grip changes beyond 55° in either pitch or roll pause for recalibration.
+The engine accepts a terminal crash only while active in the current epoch. It records the spill with no extra scored attempt and keeps the other order independent. The optional acceleration listener only pauses play. Visibility and orientation guards never restart it.
 
 ## Failure states
 
@@ -87,7 +75,7 @@ Open decisions: motion thresholds need hardware evidence; angular-speed-driven s
 
 ## Presentation adapters — test.4
 
-`ui/baristaModels.js` constructs original reusable Three.js meshes. `ui/scene.js` renders them via the locally vendored Three.js 0.180.0 WebGL renderer, with the existing LiquidField painted into a CanvasTexture. Liquid colour still comes from pure mixture rules; presentation does not own ingredient amounts. `sceneFallback.js` preserves the earlier 2D renderer for unavailable WebGL, with an explicit notice. Context loss invokes an injected pause command, without importing the engine into UI.
+`ui/baristaModels.js` constructs original reusable Three.js meshes. `ui/scene.js` renders them via the locally vendored Three.js 0.180.0 WebGL renderer, with a CanvasTexture backed by a WebGPU particle solver or a damped wave and dye field. Rendering and audio only consume accepted controls and dose changes. Liquid colour still comes from pure mixture rules; presentation does not own ingredient amounts. `sceneFallback.js` preserves the earlier 2D renderer for unavailable WebGL, with an explicit notice. Context loss invokes an injected pause command, without importing the engine into UI.
 
 `audio/gurgle.js` synthesises bounded damped bubble waveforms; `audio/sound.js` schedules an original quiet chiptune with a short look-ahead. The existing accepted-pour event triggers one effect. A shared master gain and tracked source nodes make mute/background cleanup immediate. No queued music survives menu or completion; late AudioContext resume cannot restart a hidden or muted round. Three.js and its MIT notice are local under `assets/vendor/three/`; no loader or remote fetch is used.
 

@@ -1,3 +1,4 @@
+import { SwirlAudio } from './swirl.js';
 import { synthesizeGurgle } from './gurgle.js';
 import { synthesizeMilkPour, BIG_POUR_FLOW } from './milkPour.js';
 
@@ -20,7 +21,7 @@ export class GameAudio {
     if(!this.enabled||!this.visible)return;
     try {
       const Audio=this.Audio();if(!Audio)return;
-      if(!this.ctx){this.ctx=new Audio();this.master=this.ctx.createGain();this.master.gain.value=1;this.master.connect(this.ctx.destination);}
+      if(!this.ctx){this.ctx=new Audio();this.master=this.ctx.createGain();this.master.gain.value=1;this.master.connect(this.ctx.destination);this.swirl=new SwirlAudio(this.ctx,this.master);}
       if(this.ctx.state==='suspended')Promise.resolve(this.ctx.resume()).then(()=>this.syncMusic()).catch(()=>{});
       else this.syncMusic();
     } catch { /* Sound capability is optional; gameplay remains usable. */ }
@@ -35,7 +36,11 @@ export class GameAudio {
   }
   stopVoices(kind){for(const v of [...this.voices])if(!kind||v.kind===kind){try{v.source.stop();}catch{}v.nodes.forEach(n=>n.disconnect());this.voices.delete(v);}}
   stopMusic(){if(this.timer!==null)this.clearTimer(this.timer);this.timer=null;this.stopVoices('music');}
-  silence(){this.stopMusic();if(this.master)this.master.gain.value=0;this.stopVoices();}
+  setSwirl(control,now) {
+    if(!control || !this.ready()) { this.swirl?.stop(); return; }
+    this.swirl?.update(control,now);
+  }
+  silence(){this.swirl?.stop();this.stopMusic();if(this.master)this.master.gain.value=0;this.stopVoices();}
   syncMusic(){
     if(!this.ready()||!this.musicWanted){this.stopMusic();return;}
     if(this.timer!==null)return;
