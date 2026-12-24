@@ -30,9 +30,11 @@ The current candidate uses 1 ml milk steps, gravity-based steering near upright,
 
 Resample both strokes at 64 equal arc-length intervals. Centre and uniformly scale each path while keeping its proportions and orientation. Compare ordered points in both drawing directions. For a closed outline also try each starting offset. Use the smallest mean point distance divided by the target bounding-box diagonal. Test a score of `round(100 × clamp(1 − 3 × distance, 0, 1))`. Reject tiny traces and penalize missing sections and repeated scribbles. Explain the score with a single cue such as “Close the top of the heart.”
 
+**Built, not yet playable:** `src/domain/shapes.js` scores a finished trace. It also lowers the score for missing sections and extra length. A plain circle earns about 70 as a heart, so check in play whether that feels too generous.
+
 ### Acceptance checks
 
-- [ ] A matching trace earns 100. Changes in speed, scale, starting point on a closed path and drawing direction leave the result unchanged.
-- [ ] Similar imperfect doodles beat unrelated shapes. A dot, straight line, incomplete spiral or repeated scribble cannot earn a high score for a heart.
-- [ ] Replay the same stroke at several sensor rates, through upright and with mild noise. Aim for a spread of at most three points.
+- [x] A matching trace earns 100. Changes in speed, scale, starting point on a closed path and drawing direction leave the result unchanged.
+- [x] Similar imperfect doodles beat unrelated shapes. A dot, straight line, incomplete spiral or repeated scribble cannot earn a high score for a heart.
+- [x] Replay the same stroke at several sensor rates, through upright and with mild noise. Aim for a spread of at most three points.
 - [ ] The bonus cannot add milk, change an order result or consume another attempt. Skip, pause, reduced motion and navigation work independently.

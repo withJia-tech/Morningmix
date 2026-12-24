@@ -11,7 +11,8 @@ function orientation(beta, gamma) {
   // into beta farther away so a sideways rock alone cannot trigger pouring.
   const blend = Math.max(0,Math.min(1,(20-Math.abs(Math.abs(beta)-90))/10));
   const pitch = beta + blend*angleDelta(Math.atan2(y,z)/rad,beta);
-  return { pitch, roll: Math.asin(x)/rad, x, y, z };
+  // Drawing uses the projection everywhere, so one stroke keeps its shape at any grip.
+  return { pitch, roll: Math.asin(x)/rad, x, y, z, level: Math.atan2(y,z)/rad };
 }
 export const FIT = Object.freeze({ minPitch: 20, minRoll: 10, returnAngle: 5, referenceRoll: 25 });
 const resting = (p,r) => Math.max(Math.abs(p),Math.abs(r)) <= FIT.returnAngle;
@@ -25,7 +26,7 @@ export class Calibration {
   }
   sample(sample) {
     if (!sample || ![sample.pitch,sample.roll,sample.at].every(Number.isFinite)) return { error: 'invalid_readings' };
-    const { pitch, roll, x, y, z } = orientation(sample.pitch,sample.roll), at = sample.at;
+    const { pitch, roll, x, y, z, level } = orientation(sample.pitch,sample.roll), at = sample.at;
     if (this.lastAt !== null && (at <= this.lastAt || at - this.lastAt > MOTION_RULES.staleMs)) {
       this.reset();
       return { error: 'stream_lost' };
@@ -70,6 +71,6 @@ export class Calibration {
       }
       return { fitting:this.stage };
     }
-    return { pitch:p, roll:r, at };
+    return { pitch:p, roll:r, at, aim:{ x:r, y:angleDelta(level,this.neutral.pitch) } };
   }
 }

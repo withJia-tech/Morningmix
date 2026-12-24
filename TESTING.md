@@ -170,3 +170,9 @@ Synthetic traces through the test.10 guard showed three problems. A hard circula
 **Known limits.** The guard is now harder to trigger: a swing under 95° in 120 ms no longer ends an order. The 55° grip limit often pauses the game first, so spills are now rare. In a 42-run sweep, a 120° swing in 200 ms during a pour ended 18 orders (30 before). The same swing in 150 ms from rest ended 3 (14 before). With readings every 50 ms or slower, a violent swing may pause instead of ending the order. Under sparse readings a swirl at 4 Hz, or at 3 Hz with 100 ms readings, can still pause. A bad reading during a very fast tilt (about 200°/s) can still end an order at some rates. These traces model wrist motion.
 
 **Phone evidence.** The owner reports swirl, lock and stop OK on an iPhone 17 with test.11 (iOS version and browser not reported). Android, rotation and app switching are untested.
+
+## Shape scoring · not yet in the game
+
+`tests/shapes.test.js` covers the first three acceptance checks for the shape bonus in [the roadmap](ROADMAP.md). It includes a synthetic heart stroke replayed through the real calibration at 8 to 100 ms per reading, from resting grips of 30°, 60° and 85°, with up to 0.3° of noise. Scores stay within three points.
+
+The first replay lost about nine points near upright, because the pour mapping blends two pitch measures there. Calibration now also returns `aim`, a gravity projection for drawing only. Pour pitch and roll are unchanged. No screen uses the score yet, and no real-phone trace has been scored.
