@@ -1,6 +1,8 @@
 // Short-lived gravity directions only. No compass, raw event log or persistence.
+// swerveDeg sits above the 90° between full tilt on either side (2 × maxTilt), so
+// a swirl or pour within that reach cannot end an order at any speed.
 export const SAFETY = Object.freeze({
-  swerveDeg: 70, windowMs: 120, corroborationDeg: 8,
+  swerveDeg: 95, jumpDeg: 70, windowMs: 120, corroborationDeg: 20,
   impactMps2: 35, freeFallMps2: 2, freeFallMs: 75
 });
 const radians = Math.PI / 180;
@@ -11,13 +13,16 @@ export class SwerveGuard {
   sample(g) {
     const q=this.recent;
     while (q.length && g.at-q[0].at>SAFETY.windowMs) q.shift();
-    // Require a real intermediate direction, so one implausible event can
-    // pause input but cannot end an order. Use net turn, never summed jitter.
-    let spike=false;
+    // A jump between neighbouring readings pauses. A fast but continuous turn
+    // does not, even when it curves.
+    let jolt=q.length>0 && separation(q.at(-1),g)>=SAFETY.jumpDeg;
+    // Ending an order needs a real intermediate direction, well clear of both
+    // ends, so one implausible event cannot do it even during an ordinary tilt.
+    // Use net turn, never summed jitter.
     for (let i=0;i<q.length;i++) {
       const angle=separation(q[i],g);
       if (angle<SAFETY.swerveDeg) continue;
-      spike=true;
+      jolt=true;
       for(let j=i+1;j<q.length;j++) {
         const a=separation(q[i],q[j]), b=separation(q[j],g);
         if (Math.min(a,b)>=SAFETY.corroborationDeg && a+b<=angle+8) return 'crashed';
@@ -25,7 +30,7 @@ export class SwerveGuard {
     }
     q.push(g);
     if(q.length>64)q.shift();
-    return spike ? 'jolt' : null;
+    return jolt ? 'jolt' : null;
   }
 }
 

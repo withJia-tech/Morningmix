@@ -52,11 +52,11 @@ Roll aims left or right. Pitch sets near or far aim. Filtered roll speed determi
 | --- | --- |
 | No first reading for 8 s, a missing or non-increasing interval, gap over 250 ms, invalid input or permission failure | Stop and explain recovery |
 | Rotation, ordinary grip change beyond 55°, context loss, page hidden or pagehide (including screen lock when signalled) | Pause, keep amounts and attempts, recalibrate explicitly |
-| One unconfirmed jump of 70° in 120 ms | Pause as a precaution |
+| A jump of at least 70° between neighbouring readings, or an uncorroborated net turn of at least 95° within 120 ms | Pause as a precaution |
 | Optional acceleration including gravity of at least 35 m/s², or below 2 m/s² for at least 75 ms following a plausible gravity reading | Pause as a precaution |
-| Net gravity direction change of at least 70° within 120 ms, with a corroborating middle direction at least 8° from each end along the same arc | Spill and end this order immediately, with no fabricated serving or score |
+| Net gravity direction change of at least 95° within 120 ms, with a corroborating middle direction at least 20° from each end along the same arc | Spill and end this order immediately, with no fabricated serving or score |
 | Submission, completion or navigation | Invalidate the epoch and stop sensing |
 
-The crash rule is active only after calibration. A crash persists for that order and date across navigation in the current launch. The other recipe remains playable. The acceleration signal is optional and never grants a dose. Some devices expose only orientation, so a fall without rotation may be invisible. The browser cannot identify every physical drop or distinguish a lock from an ordinary page hide. Do not test by dropping a device.
+The 95° limit sits above the 90° between full tilt on either side, so a swirl or pour within that reach cannot spill at any speed. The crash rule is active only after calibration. A crash persists for that order and date across navigation in the current launch. The other recipe remains playable. The acceleration signal is optional and never grants a dose. Some devices expose only orientation, so a fall without rotation may be invisible. The browser cannot identify every physical drop or distinguish a lock from an ordinary page hide. Do not test by dropping a device.
 
 The guards discard temporary samples and release listeners and timers on stop. The 120 ms safety window and calibration data are never logged or uploaded. The read-only panel at `?diagnostics=1#coffee` shows current sensor state, grip noise, cadence, reach, weight, response time, tilt, flow, last action and amount.

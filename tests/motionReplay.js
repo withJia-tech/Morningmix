@@ -43,8 +43,11 @@ export function createReplay({ mode = 'coffee', date = '2026-11-08', permission 
     else if (s.rotate) {
       Object.assign(win.screen.orientation, { type: 'landscape-primary', angle: 90 });
       win.dispatchEvent(new Event('orientationchange'));
-    } else if (s.hide) {
-      doc.visibilityState = 'hidden';
+    } else if (s.upright) {
+      Object.assign(win.screen.orientation, { type: 'portrait-primary', angle: 0 });
+      win.dispatchEvent(new Event('orientationchange'));
+    } else if (s.hide || s.show) {
+      doc.visibilityState = s.show ? 'visible' : 'hidden';
       doc.dispatchEvent(new Event('visibilitychange'));
     } else if (s.hiddenWithoutEvent) {
       doc.visibilityState = 'hidden';
