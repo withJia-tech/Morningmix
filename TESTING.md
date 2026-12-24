@@ -154,3 +154,17 @@ In Chromium with synthetic orientation, both 320 × 568 (Canvas fallback) and 39
 A gentle pour followed by a steep pour used one 4.6-second looping buffer across multiple accepted millilitres. Returning to neutral ended it. Offline Web Audio checks confirmed increasing level, reversed stereo balance and silence after control expiry. Soy retained its 0.38-second drop effect.
 
 On a physical iPhone, compare a steady 15° tilt with a steeper tilt, listen across a loop boundary, then return to rest. Check the speaker level, the fade, the sound toggle and recovery after locking the screen. These hardware checks are pending.
+
+## Swerve guard tuning · after test.10
+
+Synthetic traces through the test.10 guard showed three problems. A hard circular swirl (45° at 3 Hz) and a quick grip change from a deep pour (90° in 200 ms) could end the order. One implausible reading during an ordinary 100°/s tilt could also end it, because 8° of normal movement counted as corroboration.
+
+| Setting | test.10 | Now | Reason |
+| --- | ---: | ---: | --- |
+| Net turn that ends an order, within 120 ms | 70° | 95° | Full tilt on both sides spans 90° |
+| Middle direction, distance from each end | 8° | 20° | Ordinary tilting must not corroborate a bad reading |
+| Jump that pauses | 70° from any reading in 120 ms | 70° from the previous reading | A smooth curve is not a jump |
+
+`tests/spill.test.js` replays these cases through the real session and engine at up to four reading rates (8 to 50 ms). It also covers unlock and return to portrait: neither resumes alone, and a fresh calibration keeps the cup. The swirl, grip-change and bad-reading tests fail on the old guard.
+
+**Known limits.** The guard is now harder to trigger: a swing under 95° in 120 ms no longer ends an order. With readings every 50 ms or slower, a violent swing may pause instead of ending the order. Under sparse readings a swirl at 4 Hz, or at 3 Hz with 100 ms readings, can still pause. A bad reading during a very fast tilt (about 200°/s) can still end an order at some rates. These traces model wrist motion. Real-phone testing is still required.
