@@ -1,7 +1,9 @@
 # morningmixer
 
 **1.6.0-test.9 — modular, motion-only testing build.**
-Local candidate. The [published game](https://withjia-tech.github.io/Morningmix/) may run an earlier version.
+[**Downloads** · Motion skill, web build, video and results](downloads/)
+
+Branch candidate. The [published game](https://withjia-tech.github.io/Morningmix/) may run an earlier version.
 
 [Playtest guide and measured results](docs/research-and-playtest.md) · [Motion rules](docs/motion-mapping.md) · [Product roadmap](ROADMAP.md) · [Reusable motion skill](.agents/skills/morning-motion/SKILL.md)
 
