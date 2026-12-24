@@ -1,9 +1,9 @@
 # morningmixer
 
-**1.6.0-test.10 — modular, motion-only testing build.**
+**1.6.0-test.11 — modular, motion-only testing build.**
 [**Downloads** · Motion skill, web build, video and results](downloads/)
 
-[Play Coffee on GitHub Pages](https://withjia-tech.github.io/Morningmix/?v=test10#coffee) · [Open Eggs](https://withjia-tech.github.io/Morningmix/?v=test10#eggs)
+[Play Coffee on GitHub Pages](https://withjia-tech.github.io/Morningmix/?v=test11#coffee) · [Open Eggs](https://withjia-tech.github.io/Morningmix/?v=test11#eggs)
 
 [Playtest guide and measured results](docs/research-and-playtest.md) · [Motion rules](docs/motion-mapping.md) · [Product roadmap](ROADMAP.md) · [Reusable motion skill](.agents/skills/morning-motion/SKILL.md)
 

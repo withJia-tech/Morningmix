@@ -15,4 +15,4 @@ The ZIP contains a reusable JavaScript input library, skill instructions and a l
 - [Download the deployable web build](https://raw.githubusercontent.com/withJia-tech/Morningmix/main/downloads/morning-mixer-web.zip)
 - [Download the complete source](https://github.com/withJia-tech/Morningmix/archive/refs/heads/main.zip)
 
-To play version 1.6.0-test.10 on iPhone, [open Coffee in Safari](https://withjia-tech.github.io/Morningmix/?v=test10#coffee) and tap **Enable motion**. Motion requires HTTPS.
+To play version 1.6.0-test.11 on iPhone, [open Coffee in Safari](https://withjia-tech.github.io/Morningmix/?v=test11#coffee) and tap **Enable motion**. Motion requires HTTPS.

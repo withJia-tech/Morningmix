@@ -4,7 +4,7 @@ Index of the motion engineering work, newest first. Each entry says what changed
 
 | Build | Topic | Detail |
 | --- | --- | --- |
-| after test.10 | Swerve guard tuned with synthetic swirls and grip changes | `TESTING.md` |
+| test.11 | Swerve guard tuned with synthetic swirls and grip changes | `TESTING.md` |
 | test.10 | Continuous milk sound and amber motion retry | `TESTING.md` |
 | test.9 | Calibrated input, spills and rendering | `docs/research-and-playtest.md` |
 | test.8 | Irreversible yolk swirl | `docs/yolk-swirl-note.md` |
